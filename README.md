@@ -13,6 +13,7 @@ project/
 ├── tests/
 └── repos/                         # ignored by the outer repository
     ├── freemocap/
+    ├── sdk/                       # independent shared SDK development
     ├── skellycam/
     ├── skellytracker/
     ├── skellyforge/
@@ -26,9 +27,22 @@ project/
 No application source is copied into this repository. No submodules are used.
 Every child retains its own Git history, remotes, branches, and environment.
 
+The `sdk` checkout is managed by setup, status, fetch and pull, targeting `sfn26`.
+It is not a dependency of the current Core application. SDK development temporarily
+maintains parallel implementations while SkellyClicker adopts the shared packages;
+SkellyCam and Core adoption follow later. `align` and dependency branch switching
+continue to follow Core's declared sources and do not migrate Core to the SDK.
+
 ## New machine
 
-Prerequisites: Git, Python 3.11+, and uv. Once this workspace is published:
+Prerequisites: Git, Python 3.11+, uv, and rustup, which installs SkellyCam's
+pinned Rust toolchain on the first build (Rust without rustup must be 1.88+). On
+Windows, also install Visual Studio 2022 Build Tools 17.14 with the "Desktop
+development with C++" workload. `poe align` builds SkellyCam's native
+`skellycam-rust` package from source while syncing Python environments; see its
+[native build prerequisites](https://github.com/freemocap/skellycam/blob/sfn26/RUST-BACKEND-DEVELOPMENT.md#native-build-prerequisites).
+
+Once this workspace is published:
 
 ```sh
 git clone https://github.com/freemocap/project.git
@@ -45,7 +59,9 @@ Follow uv's PATH instructions if `poe` is not found. Poe resolves `python` or
 
 Setup clones core first and reads its Git sources or workspace clone metadata
 to clone dependencies on the declared branches. Existing checkouts are preserved. Align installs Python
-dependencies; frontend npm installs and nested projects remain separate.
+dependencies; frontend npm installs and nested projects remain separate. For Core's
+UI, run `npm install` and then `npm run dev` in `repos/freemocap/freemocap-ui`; the
+install also builds Core's local `@freemocap/client` package.
 This reproduces the layout and workflow, not an exact historical snapshot:
 branch tips move and align intentionally re-resolves Python dependencies.
 

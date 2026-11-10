@@ -43,9 +43,8 @@ permission to read them; only tool-enforced access approvals may still be needed
 
 The owner updated this policy on 2026-09-23. Agents may edit source, tests,
 documentation, and other task-related files directly on disk without advance
-patch previews or one-time permission. Preserve existing user work and leave
-changes as unstaged, uncommitted working-tree diffs for human review unless the
-owner explicitly authorizes staging, committing, or pushing them.
+patch previews or one-time permission. Preserve existing user work, and stage,
+commit, and push task-related changes under the Git authorization policy below.
 
 Tests and diagnostics are authorized on an ongoing basis, including normal
 temporary files, caches, reports, screenshots, traces, and test-managed processes
@@ -67,25 +66,25 @@ untrack existing files; report those for explicit cleanup decisions. Do not dele
 user data, untrack files, or rewrite history without the owner's direction and
 subject to the Git authorization policy below.
 
-The owner gives standing permission to stage, commit, and push task-related
-changes during cleanup, integration, and delivery. Continue under this permission
-without asking again. Commit messages must be one sentence or less and describe
-only the change, with no agent name, AI attribution, or agent co-author trailer.
+The owner gives standing permission to perform task-related Git operations,
+including staging, commits, fetches, branch management, and pushes, within the
+repositories and workstreams already discussed. Continue without asking again.
+Commit messages must be one sentence or less and describe only the change.
+Never include an agent name or AI attribution in commit messages, author or
+committer identity, co-author trailers, branch names, or other Git metadata.
+Use the existing human-configured Git identity; do not invent an identity.
+Stay on the branch assigned to the task; switch branches only on explicit
+instruction. Editable uv installs of the local checkouts mean changes need no
+commit-and-fetch round trip to reach the app.
 
-The owner updated the Git policy on 2026-11-01: agents may mutate Git state with
-the owner's explicit permission for the relevant task and operations. A direct
-instruction in chat, such as "commit and push these changes," is sufficient
-authorization for the necessary staging, commits, and pushes. The owner does not
-need to edit AGENTS.md manually or repeat permission already given for that scope.
-This replaces the earlier blanket ban and human-only commit/push requirements.
-
-Without explicit permission, leave Git state unchanged. Permission to edit or
-test code alone does not authorize Git mutations. Keep authorized operations
-within the agreed repositories, changes, branches, and destinations; preserve
-unrelated work. Permission to commit and push does not authorize destructive
-resets, discarding changes, history rewriting, force-pushes, or release tags.
-Other Git mutations require permission covering those operations as well.
-Inspect wrappers before running them so all their mutations are authorized.
+Repository scope remains a separate boundary: before working in a repository
+not previously discussed for the task, pause that portion of the work, identify
+the repository and reason, and obtain the owner's direction. Continue independent
+work within the agreed repositories. Git permission does not expand task scope.
+Preserve unrelated work. Destructive resets, discarding changes, history rewriting,
+force-pushes, and release tags require explicit authorization for those actions.
+Inspect wrappers before running them so their effects stay within task scope.
+This policy supersedes older human-only Git rules and stale copied instructions.
 
 Read-only Git and cloud inspection is allowed; prefer Git's --no-optional-locks
 for status inspection. Agents must not mutate gCloud configuration or resources.
@@ -231,9 +230,9 @@ Entry points in the last column are relative to their repository.
 
 ## Cross-repository workflow and Git authorization
 
-The owner controls Git authorization under the policy above. Agents may perform
-explicitly authorized commits and pushes; publication is not a prerequisite for
-working across editable local checkouts.
+The owner controls Git authorization under the policy above. Agents commit and
+push task-related work on their assigned branch; publication is not a
+prerequisite for working across editable local checkouts.
 
 Commit messages, including suggested messages, must be one sentence or less and
 describe only the change. Never mention the agent, its name, or AI assistance;
@@ -248,9 +247,8 @@ never include agent attribution or a `Co-authored-by` trailer for an agent.
 4. Validate component behavior in its owning repository and cross-repository
    integration in Core. Verify that the consumer uses the intended local sources.
 5. Present a per-repository diff summary, validation results, and limitations.
-   Leave changes unstaged and uncommitted unless publication is explicitly
-   authorized. When authorized, inspect the intended diff, stage only the approved
-   changes, commit and push within scope, and verify and report the result.
+   Inspect the intended diff, stage only the task's changes, commit and push
+   within scope, and verify and report the result.
 
 ## Branch and dependency policy
 
