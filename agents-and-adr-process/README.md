@@ -23,7 +23,7 @@ its own log, [`decisions/`](decisions/README.md).
 | [`decisions/entries/0001-…`](bootstrap/decisions/entries/0001-decision-log-agents-md-and-private-data.md) | the same path | Fill in the date |
 | [`kit.toml`](bootstrap/kit.toml) | `kit.toml` | Fill in `[values]` and the tables of the tools, for example the public contact address of the project in `allowed_emails` and the folders of the golden reference files in `golden_paths` |
 | `tools/check_decision_log.py`, `tools/check_links.py`, `tools/check_private_data.py`, `tools/check_ai_attribution.py`, `tools/check_camera_media.py`, `tools/check_line_ends.py`, `tools/check_other_systems.py`, `tools/kit_sync.py`, `tools/kit_config.py` | the same paths | Copy. The tools read the values of the repo from `kit.toml` with `kit_config.py`. |
-| `tools/tests/conftest.py` and the eight `test_*.py` files | the same paths | Copy |
+| `tools/tests/conftest.py` and the nine `test_*.py` files | the same paths | Copy |
 | [`.claude/skills/commit-files/SKILL.md`](bootstrap/.claude/skills/commit-files/SKILL.md), [`.claude/skills/change-decision-log/SKILL.md`](bootstrap/.claude/skills/change-decision-log/SKILL.md), [`.claude/skills/verify-on-other-systems/SKILL.md`](bootstrap/.claude/skills/verify-on-other-systems/SKILL.md) | the same paths | Copy. The first `pull` fills in their placeholders from `kit.toml`. |
 | `.pre-commit-config.yaml`, `.gitleaks.toml`, `.gitattributes` | the same paths | Copy. If the repo has a `.gitattributes`, put the kit block first in it. |
 | `.github/workflows/secrets.yml`, `.github/workflows/doc-checks.yml` | the same paths | Copy. The first `pull` fills in their placeholders from `kit.toml`. |
@@ -388,7 +388,8 @@ module has its own `AGENTS.md` and its own decision log in `<module>/decisions/`
 - **Limits.** The limits of the index, the open work and an entry apply to each file. The read-path
   limit applies to the total of all logs.
 - **Tools and scripts.** A tool is code that the repo runs in its normal work. Each tool is in the
-  root `tools/`. This also applies when only one module uses it. A script made the evidence for an
+  root `tools/`. This also applies when only one module uses it. The one exception is a tool that
+  imports the product: it is in the product package. A script made the evidence for an
   entry, or did a one-off job that the entry records. It is in `scripts/` of the log that holds its
   entry (skellytracker ADR-EY8R).
 - **Packages.** A module that is also a package can ship its `decisions/` folder in the wheel or the
