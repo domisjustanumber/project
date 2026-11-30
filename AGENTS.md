@@ -66,9 +66,19 @@ untrack existing files; report those for explicit cleanup decisions. Do not dele
 user data, untrack files, or rewrite history without the owner's direction and
 subject to the Git authorization policy below.
 
-The owner gives standing permission to perform task-related Git operations,
-including staging, commits, fetches, branch management, and pushes, within the
-repositories and workstreams already discussed. Continue without asking again.
+**Ask the owner and wait for explicit confirmation before creating or deleting a
+local or remote branch, opening or closing a pull request (including a draft),
+or performing a merge locally or remotely (including enabling auto-merge).**
+Name the repository, the proposed action, and the exact branches or PR involved.
+For a batch, list each action and obtain confirmation for the listed scope.
+Discussion of a merge, selection of a target branch, and requests to investigate
+authorize inspection only. This rule applies across chats and child repositories
+and takes precedence over standing permissions, including when a script,
+worktree operation, or push would perform one of these actions indirectly.
+
+Subject to that rule, the owner gives standing permission for task-related
+staging, commits, fetches, and pushes within the repositories and workstreams
+already discussed.
 Commit messages must be one sentence or less and describe only the change.
 Never include an agent name or AI attribution in commit messages, author or
 committer identity, co-author trailers, branch names, or other Git metadata.
