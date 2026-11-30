@@ -19,7 +19,8 @@ To write an entry, use the root template `{{ROOT}}decisions/template.md`.
   [`decisions/open-work.md`](decisions/open-work.md) of this module.
 - Then read the Active entries of both logs that apply to your task.
 
-Tools are in the root `tools/`. Scripts are in `scripts/` of the log that holds their entry.
+Tools are in the root `tools/`, except a tool that imports the product: it is in the product package.
+Scripts are in `scripts/` of the log that holds their entry.
 
 ## Module rules
 

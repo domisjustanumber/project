@@ -51,6 +51,9 @@ path = "tools/tests/test_camera_media.py"
 path = "tools/tests/test_line_ends.py"
 
 [[file]]
+path = "tools/tests/test_tools_import_no_product.py"
+
+[[file]]
 path = "decisions/template.md"
 
 [[file]]
