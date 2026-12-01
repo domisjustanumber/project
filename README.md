@@ -11,6 +11,7 @@ project/
 ├── poe_tasks.toml
 ├── scripts/
 ├── tests/
+├── worktrees/                     # ignored; disposable Git worktrees live here
 └── repos/                         # ignored by the outer repository
     ├── freemocap/
     ├── sdk/                       # independent shared SDK development
@@ -27,7 +28,7 @@ project/
 No application source is copied into this repository. No submodules are used.
 Every child retains its own Git history, remotes, branches, and environment.
 
-The `sdk` checkout is managed by setup, status, fetch and pull, targeting `sfn26`.
+The `sdk` checkout is managed by setup, status, fetch and pull, targeting `main`.
 It is not a dependency of the current Core application. SDK development temporarily
 maintains parallel implementations while SkellyClicker adopts the shared packages;
 SkellyCam and Core adoption follow later. `align` and dependency branch switching

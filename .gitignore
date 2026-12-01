@@ -1,5 +1,7 @@
 # Independent repositories: never stage their contents in the workspace repo.
 /repos/
+# Disposable Git worktrees and throwaway clones live here, never inside /repos/.
+/worktrees/
 # Keep legacy paths ignored until existing users run poe organize.
 /freemocap/
 /skellycam/
@@ -10,7 +12,6 @@
 /utils/skellypings/
 /utils/skellydocs/
 
-/.agents/
 /.codex/
 /.venv/
 /.test-artifacts/
