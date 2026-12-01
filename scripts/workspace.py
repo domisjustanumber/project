@@ -271,6 +271,108 @@ class Workspace:
         print("Branches selected. No pull or environment refresh performed; review status before pull/align.")
         return 0
 
+    def branch(
+        self,
+        name: str,
+        names: list[str],
+        stack: bool = False,
+        all_repos: bool = False,
+        base: str | None = None,
+        dry_run: bool = False,
+    ) -> int:
+        """Create and switch to a local working branch across selected repositories."""
+        modes = int(bool(names)) + int(stack) + int(all_repos)
+        if modes != 1:
+            raise ValueError("Specify repository names, --stack, or --all (pick exactly one)")
+        if names:
+            unknown = set(names) - {repo["name"] for repo in self.repos}
+            if unknown:
+                raise ValueError(f"Unknown repositories: {', '.join(sorted(unknown))}")
+            selected = [repo for repo in self.repos if repo["name"] in names]
+        elif all_repos:
+            selected = list(self.repos)
+        else:
+            selected = [self.core]
+            for repo in self.repos:
+                if "source" in repo and self.target(repo).get("branch"):
+                    selected.append(repo)
+
+        plans = []
+        for repo in selected:
+            path = self.path(repo)
+            target = self.target(repo)
+            self.verify(repo, target)
+            git(path, "check-ref-format", "--branch", name)
+            for marker in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge",
+                           "rebase-apply", "sequencer", "BISECT_START"):
+                marker_path = Path(git(path, "rev-parse", "--git-path", marker))
+                if not marker_path.is_absolute():
+                    marker_path = path / marker_path
+                if marker_path.exists():
+                    raise ValueError(f"{repo['name']}: Git operation in progress ({marker})")
+            if git(path, "status", "--porcelain=v1", "--untracked-files=all"):
+                raise ValueError(f"{repo['name']}: uncommitted files; commit them before branching")
+            try:
+                git(path, "show-ref", "--verify", f"refs/heads/{name}")
+                raise ValueError(f"{repo['name']}: local branch '{name}' already exists")
+            except ValueError as exc:
+                if "already exists" in str(exc):
+                    raise
+            if "/" in name:
+                prefix = name.split("/", 1)[0]
+                try:
+                    git(path, "show-ref", "--verify", f"refs/heads/{prefix}")
+                    raise ValueError(
+                        f"{repo['name']}: cannot create '{name}' because branch '{prefix}' exists (Git ref namespace conflict)"
+                    )
+                except ValueError as exc:
+                    if "ref namespace conflict" in str(exc):
+                        raise
+            if base:
+                base_label = base
+                if base == "HEAD":
+                    start_point = "HEAD"
+                else:
+                    try:
+                        git(path, "show-ref", "--verify", f"refs/heads/{base}")
+                        start_point = base
+                    except ValueError:
+                        git(path, "show-ref", "--verify", f"refs/remotes/origin/{base}")
+                        start_point = f"origin/{base}"
+            else:
+                declared = target.get("branch")
+                if not declared:
+                    declared = git(path, "branch", "--show-current")
+                    if not declared:
+                        raise ValueError(f"{repo['name']}: unpinned repo has detached HEAD; pass --from")
+                base_label = declared
+                try:
+                    git(path, "show-ref", "--verify", f"refs/heads/{declared}")
+                    start_point = declared
+                except ValueError:
+                    git(path, "show-ref", "--verify", f"refs/remotes/origin/{declared}")
+                    start_point = f"origin/{declared}"
+            plans.append((repo, base_label, start_point))
+
+        for repo, base_label, start_point in plans:
+            print(f"PLAN {repo['name']}: {start_point} -> {name} (from {base_label})")
+        if dry_run:
+            print("Dry run: no branches created.")
+            return 0
+
+        completed = []
+        for repo, _, start_point in plans:
+            try:
+                git(self.path(repo), "switch", "--no-overwrite-ignore", "--no-track", "-c", name, start_point)
+                completed.append(repo["name"])
+                print(f"BRANCHED {repo['name']}: {name} (from {start_point})", flush=True)
+            except (ValueError, OSError) as exc:
+                print(f"ERROR {repo['name']}: {exc}", file=sys.stderr)
+                print(f"Stopped. Branched: {', '.join(completed) or 'none'}. No rollback performed.")
+                return 1
+        print("Local branches created without pushing. Use poe switch development (or main) to return.")
+        return 0
+
     def align(self, names: list[str], force: bool = False, dry_run: bool = False) -> int:
         """Fetch, align, pull dependencies, then rebuild repository Python environments."""
         unknown = set(names) - {repo["name"] for repo in self.repos}
@@ -531,6 +633,13 @@ def main(argv: list[str] | None = None) -> int:
     switch = sub.add_parser("switch", help="Switch core and dependencies using the selected core branch's sources")
     switch.add_argument("branch", help="Existing local or cached origin core branch")
     switch.add_argument("--dry-run", action="store_true")
+    branch_cmd = sub.add_parser("branch", help="Create a local working branch off each selected repo's base branch")
+    branch_cmd.add_argument("name", help="New local branch name (e.g. development-cleanup)")
+    branch_cmd.add_argument("repos", nargs="*", help="Manifest repository names (or use --stack / --all)")
+    branch_cmd.add_argument("--stack", action="store_true", help="Select core and its branch-pinned dependencies")
+    branch_cmd.add_argument("--all", dest="all_repos", action="store_true", help="Select all manifest repositories")
+    branch_cmd.add_argument("--from", dest="base", help="Override base branch/ref for all selected repositories")
+    branch_cmd.add_argument("--dry-run", action="store_true")
     status = sub.add_parser("status", help="Inspect local state; does not fetch")
     status.add_argument("--json", action="store_true")
     status.add_argument("--check", action="store_true", help="Exit nonzero for missing/dirty/mismatched checkouts")
@@ -553,6 +662,8 @@ def main(argv: list[str] | None = None) -> int:
             return workspace.setup(args.dry_run, args.core_branch)
         if args.command == "switch":
             return workspace.switch(args.branch, args.dry_run)
+        if args.command == "branch":
+            return workspace.branch(args.name, args.repos, args.stack, args.all_repos, args.base, args.dry_run)
         if args.command == "fetch":
             return workspace.fetch(args.repos, args.dry_run)
         if args.command == "pull":

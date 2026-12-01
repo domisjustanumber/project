@@ -7,7 +7,8 @@ This file governs work across this workspace and its independent repositories. R
 - Canonical checkouts live under `repos/` (including `repos/utils/`) and are defined by `repos.toml`.
 - Disposable Git worktrees and throwaway clones must live under the ignored sibling `worktrees/` directory—**never** inside `repos/`.
 - The outer repository ignores `/repos/` and `/worktrees/`. Publish only workspace tooling, instructions, manifest, skills, and tests to `https://github.com/freemocap/project`; never stage child repository contents.
-- Child histories remain independent without Git submodules. Workspace commands (`poe setup`, `status`, `switch`, `fetch`, `pull`, `align`) are documented in `README.md`.
+- Child histories remain independent without Git submodules. Workspace commands (`poe setup`, `status`, `switch`, `branch`, `fetch`, `pull`, `align`) are documented in `README.md`.
+- **Documentation progression:** Repositories start with a clean `README.md` + `AGENTS.md`; expand to a `@freemocap/skellydocs` `*-docs/` site only once usage and developer documentation outgrows them.
 
 ## Authorization and Git policy
 

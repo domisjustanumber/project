@@ -19,6 +19,7 @@ project/
     ├── skellytracker/
     ├── skellyforge/
     ├── freemocap_blender_addon/
+    ├── freemocap.github.io/       # federated documentation hub (docs.freemocap.org)
     └── utils/
         ├── skellylogs/
         ├── skellypings/
@@ -95,6 +96,7 @@ Run from the workspace root or use `poe -C /path/to/project <command>`.
 | `poe setup --core-branch BRANCH` | Override the initial core clone branch |
 | `poe switch BRANCH --dry-run` | Preview core and dependency branch selection from local refs |
 | `poe switch BRANCH` | Select core and the dependency branches declared in that core branch |
+| `poe branch NAME [--stack \| --all \| REPOS...]` | Create a local working branch off each selected repo's base branch (`--from REF`, `--dry-run`) |
 | `poe organize` | Move legacy top-level checkouts under repos/ |
 | `poe status` | Show branches, local changes, cached upstream counts, core lock SHAs |
 | `poe status --json` | Structured status with full SHAs |
