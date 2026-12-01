@@ -117,6 +117,32 @@ changes to align it with core. This does not authorize discarding other work.
 
 ## Repository ownership and architecture
 
+### Client recovery and stable controls — owner instruction, 2026-11-10
+
+Before changing UI controls, error handling, startup, or connection recovery, apply
+this stability rule. The server sends self-describing messages. The client interprets
+each message and reconciles its displayed state to current server observations.
+Both processes can fail or restart independently. A remembered client error must
+never become a prerequisite for understanding a message or issuing the next command.
+
+- Keep action labels stable. The processing toggle says “Real-time processing”
+  before, during, and after failures. Never substitute “Retry” or replay a saved
+  failed request through a different button action.
+- Errors are diagnostics. Never disable a control, refuse a new request, or
+  resurrect an old operational state because an earlier attempt failed.
+- Derive active/inactive presentation from current server observations. New full
+  snapshots supersede old observations, including after server restart. Discard
+  obsolete connection-scoped pending requests and ignore their late responses.
+- Local editing, rendering caches, and tracking outstanding requests are allowed.
+  They must not create a second authority over server lifecycle or block recovery.
+- Test failure followed by a normal click using current settings, an independent
+  server restart, reconnect without page refresh, and late responses from the old
+  connection. Verify the visible control and request path, not only helpers.
+
+The rationale and Core implementation entry points are in
+`repos/freemocap/current-work-plans/03-transport/message-protocol.md`,
+“Client recovery and stable controls”.
+
 ### Understand established architecture before proposing changes
 
 Before planning or changing a subsystem, recover its purpose, accepted tradeoffs,
