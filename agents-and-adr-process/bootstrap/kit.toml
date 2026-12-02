@@ -25,6 +25,7 @@ RULES_ENTRY_LINK = "[ADR-0001](decisions/entries/0001-decision-log-agents-md-and
 # old_log_dirs = []  # A folder where a log was before a move.
 # target_branch = "main"  # The branch that PRs target. --new ranks the entry IDs with it.
 # index_limit = 14_000  # A PR that raises a limit must add an entry.
+# entry_limit = 6_000
 # read_path_limit = 220_000
 # last_unlimited_entry = 0
 
