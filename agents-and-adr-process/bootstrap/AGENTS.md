@@ -17,9 +17,11 @@ Keep technical names, field names, values, formulas, code and YAML unchanged.
 | `AGENTS.md` | The root instructions file for coding agents |
 | `CLAUDE.md` | Imports this file. It has no other content. |
 | `decisions/` | Decision log ([`README.md`](decisions/README.md)) and its open work ([`open-work.md`](decisions/open-work.md)) |
-| `tools/` | The doc checks: `check_decision_log.py`, `check_links.py`, `check_private_data.py`, `check_camera_media.py`, `check_line_ends.py` and `check_other_systems.py`, and the kit sync `kit_sync.py`. Their tests are in `tools/tests/`. |
+| `tools/` | The doc checks: `check_decision_log.py`, `check_links.py`, `check_private_data.py`, `check_camera_media.py`, `check_line_ends.py`, `check_other_systems.py` and `check_references.py`, and the kit sync `kit_sync.py`. Their tests are in `tools/tests/`. |
 | `kit.toml` | The values of this repository for the tools, and the kit commit that it took ([section 4](#4-project-rules)) |
 | `plans/` | A local working folder. Git ignores it. |
+| `CITATIONS.md`, `references.bib` | The form of a citation, and the sources of a published or decided thing ([section 5](#5-decision-log)) |
+| `research/` | The research notes and their sources. A module: its `AGENTS.md` holds the rules of a note. Its log is in `research/decisions/`. |
 | `{{MODULE}}/` | {{MODULE_ROLE}}. Its `AGENTS.md` holds the rules for the work in it. Its log is in `{{MODULE}}/decisions/`. |
 | {{PATH}} | {{ROLE}} |
 
@@ -50,7 +52,7 @@ Run `{{TEST_COMMAND, for example uv run pytest}}`.
 These tests must pass.
 Run `uv run pytest tools/tests` to run only the doc checks.
 The doc checks test the decision log, the relative links, the private-data rule, the camera-media
-rule, the line ends and the kit text.
+rule, the line ends, the citations and the kit text.
 Report each new test failure to the user.
 Fix the failures of one root cause in one PR.
 
@@ -136,6 +138,28 @@ A commit message cannot hold a working link. In the commit body, write `ADR-<ID>
 Cite an entry of another repository with the repository name and `ADR-<ID>`. Also link it with a
 full-SHA permalink when the entry is on the default branch of that repository
 (see the [Rules](.claude/skills/change-decision-log/SKILL.md#rules)).
+<!-- /kit -->
+
+<!-- kit:sources -->
+Cite each source in the form of its kind:
+
+- An external document, for example a paper, a vendor page, a docs page, a README, a licence or a
+  model card: a citation marker and an entry in a bibliography file.
+  [`CITATIONS.md`](CITATIONS.md) gives the form of a marker and of an entry.
+- A measurement: the decision entry that holds it. Its script is in `scripts/` of the log of that
+  entry.
+- Code: a permalink that pins a full commit SHA.
+
+`references.bib` in the repository root and each decision log outside `research/` hold only the
+source of a published or decided thing.
+Research-only work goes in `research/`: its note, and its sources in `research/references.bib`.
+Only a file under `research/` cites an entry of `research/references.bib`.
+A key is in one of the two bibliography files only.
+When the work of a research note is decided, move its sources to `references.bib` in the commit of
+the decision entry. Keep each key.
+`research/` is a module. Its `AGENTS.md` gives the rules of a research note. Its decision log is in
+`research/decisions/`.
+`uv run pytest tools/tests` checks the markers and the two bibliography files.
 <!-- /kit -->
 
 ## 6. Git Rules

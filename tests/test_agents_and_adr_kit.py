@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 KIT_ROOT = Path(__file__).resolve().parents[1] / "agents-and-adr-process" / "bootstrap"
 MODULE_ROOT = KIT_ROOT.parent / "module"
+RESEARCH_ROOT = KIT_ROOT.parent / "research"
 # The kit tools import tools/kit_config.py. Each tool gives it its own root, so one copy serves all.
 sys.path.insert(0, str(KIT_ROOT / "tools"))
 
@@ -21,6 +22,12 @@ def load(path, name):
     sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
+
+
+def keep_existing(src, dst):
+    """Copy like `cp -n`: keep a file that is already there."""
+    if not Path(dst).exists():
+        shutil.copy2(src, dst)
 
 
 class KitTests(unittest.TestCase):
@@ -38,12 +45,14 @@ class KitTests(unittest.TestCase):
         self.assertEqual([e for f in files for e in links.check_file(f, KIT_ROOT.parents[1])], [])
 
     def test_kit_with_two_module_logs_passes_the_kit_checks(self):
-        """A repo made from the kit with the filled-in module template in server/ and ui/ passes."""
+        """A repo made from the kit with the filled-in module template in server/, ui/ and research/ passes."""
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             shutil.copytree(KIT_ROOT, root, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
-            for module in ("server", "ui"):
-                shutil.copytree(MODULE_ROOT, root / module)
+            # Guide step 2: research/ takes the research template, then the module template with `cp -n`.
+            shutil.copytree(RESEARCH_ROOT, root / "research")
+            for module in ("server", "ui", "research"):
+                shutil.copytree(MODULE_ROOT, root / module, dirs_exist_ok=True, copy_function=keep_existing)
                 # Fill in as guide step 2 says: each `...{{ROOT}}...` code span becomes a link, with {{ROOT}} = ../.
                 for md in (root / module).rglob("*.md"):
                     text = re.sub(r"`([^`]*)\{\{ROOT\}\}([^`]*)`", r"[`\1../\2`](\1../\2)", md.read_text(encoding="utf-8"))
@@ -51,7 +60,7 @@ class KitTests(unittest.TestCase):
                     md.write_text(text.replace("{{MODULE}}", module), encoding="utf-8")
             cdl = load(root / "tools" / "check_decision_log.py", "kit_check_decision_log_modules")
             links = load(root / "tools" / "check_links.py", "kit_check_links_modules")
-            logs = (cdl.LOG_DIR, Path("server/decisions"), Path("ui/decisions"))
+            logs = (cdl.LOG_DIR, Path("server/decisions"), Path("ui/decisions"), Path("research/decisions"))
             with patch.object(cdl, "LOG_DIRS", logs):
                 self.assertEqual(cdl.present_logs(root), list(logs))
                 self.assertEqual(cdl.check(root), [])

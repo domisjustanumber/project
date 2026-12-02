@@ -22,21 +22,24 @@ its own log, [`decisions/`](decisions/README.md).
 | [`decisions/open-work.md`](bootstrap/decisions/open-work.md) | the same path | Replace the example item, or delete it |
 | [`decisions/entries/0001-…`](bootstrap/decisions/entries/0001-decision-log-agents-md-and-private-data.md) | the same path | Fill in the date |
 | [`kit.toml`](bootstrap/kit.toml) | `kit.toml` | Fill in `[values]` and the tables of the tools, for example the public contact address of the project in `allowed_emails` and the folders of the golden reference files in `golden_paths` |
-| `tools/check_decision_log.py`, `tools/check_links.py`, `tools/check_private_data.py`, `tools/check_ai_attribution.py`, `tools/check_camera_media.py`, `tools/check_line_ends.py`, `tools/check_other_systems.py`, `tools/kit_sync.py`, `tools/kit_config.py` | the same paths | Copy. The tools read the values of the repo from `kit.toml` with `kit_config.py`. |
-| `tools/tests/conftest.py` and the eight `test_*.py` files | the same paths | Copy |
+| `tools/check_decision_log.py`, `tools/check_links.py`, `tools/check_private_data.py`, `tools/check_ai_attribution.py`, `tools/check_camera_media.py`, `tools/check_line_ends.py`, `tools/check_other_systems.py`, `tools/check_references.py`, `tools/test_references.py`, `tools/kit_sync.py`, `tools/kit_config.py` | the same paths | Copy. The tools read the values of the repo from `kit.toml` with `kit_config.py`. |
+| `tools/tests/conftest.py` and the nine `test_*.py` files | the same paths | Copy |
+| [`CITATIONS.md`](bootstrap/CITATIONS.md) | `CITATIONS.md` | Copy. It gives the form of a citation marker and of a bibliography entry ([Citations](#citations)). Add `references.bib` in the repo root with the first source. |
 | [`.claude/skills/commit-files/SKILL.md`](bootstrap/.claude/skills/commit-files/SKILL.md), [`.claude/skills/change-decision-log/SKILL.md`](bootstrap/.claude/skills/change-decision-log/SKILL.md), [`.claude/skills/verify-on-other-systems/SKILL.md`](bootstrap/.claude/skills/verify-on-other-systems/SKILL.md) | the same paths | Copy. The first `pull` fills in their placeholders from `kit.toml`. |
 | `.pre-commit-config.yaml`, `.gitleaks.toml`, `.gitattributes` | the same paths | Copy. If the repo has a `.gitattributes`, put the kit block first in it. |
 | `.github/workflows/secrets.yml`, `.github/workflows/doc-checks.yml` | the same paths | Copy. The first `pull` fills in their placeholders from `kit.toml`. |
 | [`gitignore-additions.txt`](bootstrap/gitignore-additions.txt) | `.gitignore` | Append the lines, also the marker lines. Do not copy the file as `.gitignore`. |
 | [`module/`](module/AGENTS.md): `AGENTS.md`, `CLAUDE.md`, `decisions/README.md`, `decisions/historical.md`, `decisions/open-work.md` | each module folder, for example `freemocap/` | Only for a repo with modules ([Modules and logs](#modules-and-logs)). Fill in each `{{...}}`. In `decisions/open-work.md`, replace the example item, or delete it. |
+| [`research/`](research/AGENTS.md): `AGENTS.md`, `README.md`, `references.bib` | `research/` | Copy, then add the module template ([The research module](#the-research-module)) |
 
-The module template is in [`module/`](module/), not in `bootstrap/`, because it goes into a module
-folder, not into the repo root.
+The module template is in [`module/`](module/), and the research template is in
+[`research/`](research/), not in `bootstrap/`, because they go into a module folder, not into the
+repo root.
 
-The seven tools use only the Python standard library and the git CLI. They need Python 3.13 or
+The tools use only the Python standard library and the git CLI. They need Python 3.13 or
 later. They count the decision log, check the links, scan the tracked files, check the commit
-message for AI attribution, refuse camera recordings and camera frames, refuse CRLF line ends, and
-sync the kit text. Their tests run
+message for AI attribution, refuse camera recordings and camera frames, refuse CRLF line ends, check the citation markers
+and the bibliography files, and sync the kit text. Their tests run
 with `pytest`. [`manifest.toml`](manifest.toml) lists the kit text that `tools/kit_sync.py` syncs.
 
 ## Procedure
@@ -103,6 +106,9 @@ If the repo has modules (question 8), do these steps for each module, for exampl
    each module.
 
 If the repo has no modules, delete the `{{MODULE}}/` row of that table.
+
+Make the research module `research/` in the same way, as
+[The research module](#the-research-module) tells.
 
 ### Step 3: Fill in the placeholders
 
@@ -367,6 +373,19 @@ raises a limit must add an entry. To start the log in a repo that already has lo
   When that entry is on the default branch of its repo, also link it with a full-SHA permalink.
 - `git log` shows no links. Commit subjects end with `(ADR-<ID>)`. A commit body writes `ADR-<ID>`
   with no link.
+- Cite an external document, for example a paper, a vendor page, a docs page, a README, a licence
+  or a model card, with a citation marker and an entry in a bibliography file.
+  [`CITATIONS.md`](bootstrap/CITATIONS.md) gives the form of a marker and of an entry. A measurement
+  stays in a decision entry with its script. The block `sources` of `AGENTS.md` gives these rules. A
+  marker and an entry hold the metadata and the scope of the review, which a bare URL does not.
+- `references.bib` of the repo root and each decision log outside `research/` hold only the source
+  of a published or decided thing. The sources of research-only work are in
+  `research/references.bib` ([The research module](#the-research-module)).
+- `tools/check_references.py` checks the root `references.bib`, and walks the file system for
+  markers with no entry. `skipped_folders` in `[check_references]` of `kit.toml` gives the folder
+  names that the walk also skips, for example `plans` and `research`.
+  `tools/tests/test_references_repo.py` checks the markers of the tracked files against the two
+  files. The tool and its tests come from the copy in the root of freemocap/project.
 
 ### Modules and logs
 
@@ -383,6 +402,8 @@ module has its own `AGENTS.md` and its own decision log in `<module>/decisions/`
 - **A fixed list.** `module_logs` in `kit.toml` lists each module log. The tool does not search for
   logs, so a test copy of a log does not become a log. A new module log needs the approval of the
   user. The PR that adds a module log adds its folder to `module_logs`.
+- **Research.** Each repo has the module `research/` with its own log
+  ([The research module](#the-research-module)).
 - **One ID space.** An ID is unique in all logs of the repo. A citation needs no module name, and an
   entry can move to a different log with no change of ID.
 - **Limits.** The limits of the index, the open work and an entry apply to each file. The read-path
@@ -397,6 +418,33 @@ module has its own `AGENTS.md` and its own decision log in `<module>/decisions/`
   not migrate it. A move of that log needs an entry and a PR in that repo. The current
   `check_decision_log.py` needs the entry files in `<log>/entries/`. A repo that copies it moves
   its entries in the same PR, or keeps its older tool.
+
+### The research module
+
+In each repo, `research/` is a module. It holds the research notes, their sources in
+`research/references.bib`, its own `AGENTS.md` and its own decision log `research/decisions/`. The
+block `sources` of `AGENTS.md` gives this rule. It is the approval of this module log.
+
+- **Reason.** A task that reads the decisions does not load the research. A source that only
+  research uses stays out of the root `references.bib`, so a reader can tell a decided source from a
+  lead. When the work of a note is decided, its sources move to the root file with the decision
+  entry.
+- **Make it.** Copy the research template first, then the module template. `cp -n` keeps the
+  research `AGENTS.md`:
+
+  ```sh
+  cp -rn "$KIT/../research/." research/
+  cp -rn "$KIT/../module/." research/
+  ```
+
+  Then do steps 2 and 5 of the module steps of [Step 2](#step-2-copy-the-files), with `research` as
+  the module name. The research `AGENTS.md` already holds the rules of a note, and section 1 of
+  `AGENTS.md` already has its row.
+- **Repo text.** The copied files are repo text, as for the module template. The sync does not change
+  them.
+- **A repo that takes the rule with `pull`.** Before the pull, add the two marker lines of the block
+  `sources` at the end of section 5 of `AGENTS.md`, and the table `[check_references]` to `kit.toml`.
+  Make `research/` in the same PR. Move each existing research note and its sources into it.
 
 ### Repos that share the rules
 
@@ -502,7 +550,7 @@ the value, in one line of text.
 |---|---|
 | `[sync]` | `adopt`: only these unit IDs (default: all units). `skip`: the unit IDs that the repo does not take. A repo with no certify self-test can skip the other-systems rule: `AGENTS.md#other-systems`, `.pre-commit-config.yaml#other-systems-hook`, `tools/check_other_systems.py`, `tools/tests/test_other_systems.py` and `.claude/skills/verify-on-other-systems/SKILL.md`. `kit`: the path of the kit checkout. |
 | `[values]` | The value of each placeholder |
-| `[check_decision_log]`, `[check_private_data]`, `[check_links]`, `[check_camera_media]` | The values of each tool. The docstring of the tool lists them. Keep each table, also when it is empty: `tools/kit_config.py` stops a tool when its table is missing, when a key is unknown, or when a value has the wrong type. The default of `golden_paths` allows no golden file. |
+| `[check_decision_log]`, `[check_private_data]`, `[check_links]`, `[check_references]`, `[check_camera_media]` | The values of each tool. The docstring of the tool lists them. Keep each table, also when it is empty: `tools/kit_config.py` stops a tool when its table is missing, when a key is unknown, or when a value has the wrong type. The default of `golden_paths` allows no golden file. |
 | `[kit]` | `pull` and `propose` write it: the kit commit, the SHA-256 of `[values]` and of the filled text of each unit at that commit, and each local change that waits for the kit. Do not edit it. |
 
 ### Commands
