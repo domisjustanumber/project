@@ -155,3 +155,19 @@ path = "tools/tests/test_other_systems.py"
 
 [[file]]
 path = ".claude/skills/verify-on-other-systems/SKILL.md"
+
+[[block]]
+path = "AGENTS.md"
+name = "sources"
+
+[[file]]
+path = "CITATIONS.md"
+
+[[file]]
+path = "tools/check_references.py"
+
+[[file]]
+path = "tools/test_references.py"
+
+[[file]]
+path = "tools/tests/test_references_repo.py"
