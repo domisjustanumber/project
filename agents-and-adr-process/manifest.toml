@@ -171,3 +171,10 @@ path = "tools/test_references.py"
 
 [[file]]
 path = "tools/tests/test_references_repo.py"
+
+[[block]]
+path = "certify-tree-rule.toml"
+name = "certify-tree-rule"
+
+[[file]]
+path = "certify-tree-rule-cases.toml"
