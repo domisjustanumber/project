@@ -13,7 +13,6 @@ DEFAULT_BRANCH_TEXT = "`main`"  # The branch that PRs target, as Markdown text, 
 AREAS = "the code, the CI"  # What an agent must not change before it reads the decision log.
 NORMATIVE_DOCS = "none"  # The binding documents, for example "the specs in `specs/`".
 SIBLING_PATH = "../other-repo/notes/"  # A path relative to the repository, as an example in AGENTS.md.
-SECRET_SCAN_BRANCHES = "[main]"  # The branches of a PR that the secret scan checks.
 PYTHON_VERSION = "3.13.18"  # The Python of the doc checks in CI. At least 3.13.
 SELF_TEST = "the self-test of the project"  # The self-test, as AGENTS.md and the skills name it, for example "package.certify".
 CERTIFY_SPEC = "specs/certify.md"  # The spec that holds the certify check names.

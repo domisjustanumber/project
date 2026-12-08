@@ -25,7 +25,6 @@ VALUES = {
     "AREAS": "the code, the CI",
     "NORMATIVE_DOCS": "the specs in `specs/`",
     "SIBLING_PATH": "../skellyfileformat/spec/",
-    "SECRET_SCAN_BRANCHES": "[main, development]",
     "PYTHON_VERSION": "3.13.18",
     "SELF_TEST": "example.certify",
     "CERTIFY_SPEC": "docs/certify-checks.md",
@@ -145,7 +144,7 @@ class KitSyncTests(unittest.TestCase):
         self.pull()
         self.assertEqual(self.snapshot(), before)
         workflow = (self.repo / ".github/workflows/secrets.yml").read_text(encoding="utf-8")
-        self.assertIn(f"branches: {VALUES['SECRET_SCAN_BRANCHES']}", workflow)
+        self.assertNotIn("branches:", workflow)  # The secret scan checks each push and each PR.
         skill = (self.repo / ".claude/skills/change-decision-log/SKILL.md").read_text(encoding="utf-8")
         self.assertIn(f"Until a commit is on {VALUES['DEFAULT_BRANCH_TEXT']}, cite", skill)
 
