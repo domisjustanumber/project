@@ -48,7 +48,9 @@ the rules for a change to a log.
   stands beside the link of that test. An accepted entry is absorbed when the absorb
   documents together state all of its rules. Open work of the entry does not stop the absorb when
   `open-work.md` states that work in full. A link to the entry is not
-  enough.
+  enough. A complete one-off action, or a rule with an end date that has passed, needs no absorb
+  text. An entry that holds such an item and also lasting rules is absorbed when the absorb
+  documents state its lasting rules.
 - A normative document is binding text. Read each normative document that applies to your task.
   Absorb an accepted entry into a heading of a normative document only after you check, entry by
   entry, that the document states each rule of that entry.
