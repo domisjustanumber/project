@@ -17,12 +17,6 @@ result.
 - **The kit tests in CI.** The workflow of this repo runs the unittest tests in `tests/`. It does not
   run the pytest tests of `bootstrap/tools/tests/`. One of them, the `.gitignore` test of
   `test_private_data.py`, cannot pass in the kit folder, because the kit is not a repo.
-- **skellytracker and the rule that no file in `tools/` imports the product.** The kit took the
-  rule at 4d908c7 (skellycam ADR-93K1; the user's answers Q982 and Q1005 in skellycam ADR-JT9R).
-  In skellytracker, 6 tools and 13 tests in `tools/` import `skellytracker`, and its ADR-2DJ8
-  keeps them there. A new skellytracker entry replaces ADR-2DJ8 and moves those files before its
-  next `pull`. Until then the new test fails there.
-
 - **kit_sync when a repo takes a unit that it skipped (freemocap, kit 39fac7a).** `pull --replace` of
   one such unit is refused while another skipped unit differs, and shows only the diff of that other
   unit; the refusal gives no hint to replace all of them in one command. After the pull, a tool stops
