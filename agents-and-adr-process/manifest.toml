@@ -162,6 +162,9 @@ path = ".claude/skills/verify-on-other-systems/SKILL.md"
 [[file]]
 path = ".claude/skills/kit-or-local/SKILL.md"
 
+[[file]]
+path = ".claude/skills/lanes-and-worktrees/SKILL.md"
+
 [[block]]
 path = "AGENTS.md"
 name = "sources"
