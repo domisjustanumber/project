@@ -159,6 +159,9 @@ path = "tools/tests/test_other_systems.py"
 [[file]]
 path = ".claude/skills/verify-on-other-systems/SKILL.md"
 
+[[file]]
+path = ".claude/skills/kit-or-local/SKILL.md"
+
 [[block]]
 path = "AGENTS.md"
 name = "sources"
