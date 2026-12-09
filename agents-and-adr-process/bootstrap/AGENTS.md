@@ -171,14 +171,17 @@ Keep the evidence of a measurement in this form:
 
 `references.bib` in the repository root and each decision log outside `research/` hold only the
 source of a published or decided thing.
-Research-only work goes in `research/`: its note, and its sources in `research/references.bib`.
-Only a file under `research/` cites an entry of `research/references.bib`.
-A key is in one of the two bibliography files only.
-When the work of a research note is decided, move its sources to `references.bib` in the commit of
-the decision entry. Keep each key.
-`research/` is a module. Its `AGENTS.md` gives the rules of a research note. Its decision log is in
-`research/decisions/`.
-`uv run pytest tools/tests` checks the markers and the two bibliography files.
+When the repository has a `research/` module, these rules also apply:
+
+- Research-only work goes in `research/`: its note, and its sources in `research/references.bib`.
+- Only a file under `research/` cites an entry of `research/references.bib`.
+- A key is in one of the two bibliography files only.
+- When the work of a research note is decided, move its sources to `references.bib` in the commit
+  of the decision entry. Keep each key.
+- `research/` is a module. Its `AGENTS.md` gives the rules of a research note. Its decision log is
+  in `research/decisions/`.
+
+`uv run pytest tools/tests` checks the markers and the bibliography files.
 <!-- /kit -->
 
 ## 6. Git Rules
