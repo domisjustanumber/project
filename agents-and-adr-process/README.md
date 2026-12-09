@@ -521,6 +521,9 @@ A repo that uses the kit takes each change of the kit. It also gives its own cha
 back to the kit. `tools/kit_sync.py` does both. The kit tools read the values of the repo from
 `kit.toml`, so each kit tool is the same file in each repo.
 
+For now the kit is on the branch `dom/agents-and-adr-kit`, not on `main`. `pull` and `propose` use
+the HEAD of the kit checkout, so check out that branch there. Read the kit log on that branch.
+
 ### Kit text and repo text
 
 [`manifest.toml`](manifest.toml) lists the kit text. Each item is a unit:

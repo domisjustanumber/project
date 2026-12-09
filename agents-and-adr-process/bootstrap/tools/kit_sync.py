@@ -53,6 +53,8 @@ not fill in yet.
 
 The tool finds the kit checkout with ``--kit PATH``, then ``kit`` in ``[sync]``, then ``../project``,
 or two folders up when this repository is in the ``repos/`` folder of that checkout.
+For now the kit is on the branch ``dom/agents-and-adr-kit`` of that checkout, not on ``main``:
+``pull`` and ``propose`` use its HEAD, so check out that branch there.
 
 The tool writes LF line ends into each file that it writes. It reads CRLF as LF.
 
