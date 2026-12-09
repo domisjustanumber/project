@@ -564,7 +564,9 @@ def pull(root: Path, kit: Path, target: str = "HEAD", replace: frozenset[str] = 
         if base == kit_text:
             if pending.get(unit.id) == digest(local):
                 new_pending[unit.id] = pending[unit.id]
-            notes.append(f"{unit.id}: kept the local change; the kit did not change it. Run propose to give it to the kit.")
+                notes.append(f"{unit.id}: kept the local change; propose wrote it into the kit, and it waits for the kit.")
+            else:
+                notes.append(f"{unit.id}: kept the local change; the kit did not change it. Run propose to give it to the kit.")
             continue
         refusals.append(
             f"{unit.id}: the kit and the local text both changed. Make the local text agree with the kit, or"
@@ -652,7 +654,13 @@ def propose(
             refusals.append(f"{unit.id}: the kit file {unit.kit} has no block kit:{unit.block}; add its two marker lines first")
             continue
         if now is not None and now not in (base, text):
-            refusals.append(f"{unit.id}: the kit working tree has another change of this unit; commit or remove it first")
+            refusals.append(
+                f"{unit.id}: {KIT_FOLDER}/{unit.kit} in the kit working tree has an uncommitted change of this unit,"
+                " from an earlier propose of this or another repo. propose does not write over it. If the change is"
+                " your own earlier propose, put the unit in the kit file back to its committed text, and keep the"
+                " other units of that file, then propose again. If it is from another repo, wait until the kit"
+                " commits it, then pull and propose again."
+            )
             continue
         writes[target] = put_unit(current, unit, text, unit.kit)
         if not is_new:

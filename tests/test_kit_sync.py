@@ -201,6 +201,7 @@ class KitSyncTests(unittest.TestCase):
         # A pull before the kit takes the change keeps the local change.
         notes = self.pull()
         self.assertTrue(any("kept the local change" in n for n in notes), notes)
+        self.assertFalse(any("Run propose" in n for n in notes), notes)
         self.assertEqual(self.check_errors(), [])
         self.commit_kit("take the change")
         before = (self.repo / "AGENTS.md").read_bytes()
@@ -208,6 +209,14 @@ class KitSyncTests(unittest.TestCase):
         self.assertEqual((self.repo / "AGENTS.md").read_bytes(), before)
         self.assertNotIn("pending", ks.load_config(self.repo)["kit"])
         self.assertEqual(self.check_errors(), [])
+
+    def test_a_second_propose_of_a_unit_explains_the_uncommitted_kit_change(self):
+        old = f"before you change {VALUES['AREAS']} or these instructions."
+        self.edit("AGENTS.md", old, f"before you change {VALUES['AREAS']}, the docs or these instructions.")
+        self.propose()
+        self.edit("AGENTS.md", ", the docs or", ", the docs, the tests or")
+        with self.assertRaisesRegex(ks.KitError, "put the unit in the kit file back to its committed text"):
+            self.propose()
 
     def test_propose_refuses_a_value_that_has_no_placeholder_in_the_kit_text(self):
         self.edit(
