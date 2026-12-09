@@ -23,4 +23,10 @@ result.
   keeps them there. A new skellytracker entry replaces ADR-2DJ8 and moves those files before its
   next `pull`. Until then the new test fails there.
 
+- **kit_sync when a repo takes a unit that it skipped (freemocap, kit 39fac7a).** `pull --replace` of
+  one such unit is refused while another skipped unit differs, and shows only the diff of that other
+  unit; the refusal gives no hint to replace all of them in one command. After the pull, a tool stops
+  on its missing `kit.toml` table, and a new block needs its marker lines by hand. The README does not
+  list these steps.
+
 ## Requests
