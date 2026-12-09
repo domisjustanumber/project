@@ -49,6 +49,6 @@ RULES_ENTRY_LINK = "[ADR-0001](decisions/entries/0001-decision-log-agents-md-and
 
 [check_other_systems]
 # exempt_paths = [".github/"]  # The product folders and the CI workflows. They can name systems.
-# certify_spec = "specs/certify.md"  # The spec that holds the check names.
+# certify_spec = "specs/certify-checks.yaml"  # The list of the check names (format 5.7, its YAML form).
 # self_test = "the self-test of the project"  # The self-test, in the advice of a refusal line.
 # certify_contract = "the certify contract"  # In the refusal line for a new check.

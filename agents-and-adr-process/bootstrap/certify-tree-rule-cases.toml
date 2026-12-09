@@ -16,7 +16,7 @@
 # - `expected`: the expected `tree_modified`, `true` or `false`. `"no-rule"`: `tree_modified` is `null`, with the
 #   word `no-rule`.
 #
-# The meaning of `true`, `false` and `null` is that of section 3.2 of `report-format.md` of skellycertify. A case
+# The meaning of `true`, `false` and `null` is that of section 3.2 of `report-format.md`, the certify report format. A case
 # that changes that meaning needs a change of that section first. A case that only adds a path pattern does not.
 version = 3
 
