@@ -75,6 +75,10 @@ name = "skills"
 
 [[block]]
 path = "AGENTS.md"
+name = "tests"
+
+[[block]]
+path = "AGENTS.md"
 name = "kit-text"
 
 [[block]]

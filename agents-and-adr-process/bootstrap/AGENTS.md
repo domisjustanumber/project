@@ -58,6 +58,15 @@ rule, the line ends, the citations and the kit text.
 Report each new test failure to the user.
 Fix the failures of one root cause in one PR.
 
+<!-- kit:tests -->
+### Tests
+
+A test never sends a request to the port of a real service on the machine.
+A test harness blocks each network request by default.
+It allows only a server that the test started on a port that the system chose.
+A blocked request fails the test.
+<!-- /kit -->
+
 ## 4. Project Rules
 
 {{PROJECT_RULES: the code conventions, the dependency rules and the contracts of this project. Write
