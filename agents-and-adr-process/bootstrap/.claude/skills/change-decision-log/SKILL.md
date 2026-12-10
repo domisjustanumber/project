@@ -98,6 +98,19 @@ the rules for a change to a log.
   propose to raise it. When an `open-work.md` reaches its limit again and again, add rules that
   absorb items or move items out. Do not reword an item only to make it shorter. The one exception is
   a major consolidation of entries.
+- When an `open-work.md` is at 90% of its limit or more, move items out by kind. Do not reword an
+  item to save characters.
+  1. Work of a later phase moves to the list of work not built in the normative document that owns
+     it. The item becomes a one-line pointer to that list.
+  2. A fact that is not verified on another system moves to the list of facts not verified in the
+     normative document that owns it.
+  3. Work that another repository owns becomes a request to that owner. Delete the item when the
+     owner has the request.
+  4. A low review finding moves to the list of weak points in the normative document that owns the
+     code.
+  5. A question for the user stays until the user answers it.
+
+  `AGENTS.md` names these lists. When a normative document has no such list, add it.
 - Do not shorten the index row of an entry that you did not write.
 - An ID changes only on a `re-ID:` line of `tools/check_decision_log.py`, to the ID of a new `--new`
   run.
