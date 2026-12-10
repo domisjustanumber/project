@@ -24,3 +24,11 @@ result.
   list these steps.
 
 ## Requests
+
+- **Move-out rule of a full open-work.md (skellycam ADR-YJB5 item 3).** At 90% of the limit, items
+  move out by kind. The user accepted skellycam's text, which names skellycam spec sections. The
+  generic kit wording ("the normative document that owns the work", lists that `AGENTS.md` names)
+  waits for the yes of the user. Place: after the hard-limit rule of the skill change-decision-log.
+- **Tests send no request to a real service (skellycam ADR-8HHG, proposed).** A harness blocks each
+  network request by default, and allows only a server that the test started on a port that the
+  system chose. It waits for the user. The kit has no test-rules block; the place is not chosen.
