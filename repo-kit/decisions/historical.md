@@ -9,3 +9,4 @@ and Proposed entries.
 
 | # | Decision | Status |
 |---|----------|--------|
+| [KAX0](entries/KAX0-the-kit-decision-log.md) | The decisions of the kit are in `agents-and-adr-process/decisions/` | superseded by F3BD |

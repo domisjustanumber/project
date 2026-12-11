@@ -8,7 +8,7 @@ This log uses the rules of the kit: the [Rules](../root/decisions/README.md#rule
 index, and the skill [`change-decision-log`](../root/.agents/skills/change-decision-log/SKILL.md)
 for each change of the log. Write each entry from the kit
 [template.md](../root/decisions/template.md). The place of this log can change
-([ADR-KAX0](entries/KAX0-the-kit-decision-log.md)).
+([ADR-F3BD](entries/F3BD-the-kit-fits-the-workspace-layout-and-rules.md)).
 
 ## Index
 
@@ -20,8 +20,8 @@ These entries are `accepted`.
 |---|----------|--------|
 | [B1QZ](entries/B1QZ-two-way-kit-sync.md) | The kit is a two-way hub: `kit_sync.py`, `manifest.toml` and a repo-owned `kit.toml` | accepted |
 | [W045](entries/W045-lf-line-ends-in-each-repo.md) | LF line ends in each repo, set by `.gitattributes` and checked by `check_line_ends.py` | accepted |
-| [KAX0](entries/KAX0-the-kit-decision-log.md) | The decisions of the kit are in `repo-kit/decisions/` | accepted |
 | [8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md) | SemVer in each repo: change notes, `tools/release.py`, and pinned releases in a product | accepted |
+| [F3BD](entries/F3BD-the-kit-fits-the-workspace-layout-and-rules.md) | The kit fits the workspace: `repo-kit/`, skills in `.agents/skills/`, a kit cache, workspace rules win | accepted |
 
 ### Proposed
 

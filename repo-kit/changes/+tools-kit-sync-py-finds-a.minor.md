@@ -1,0 +1,1 @@
+tools/kit_sync.py finds a local kit in a folder above the repo, and else takes the newest kit release from a cache. pull prints the notes of each new kit version and stops at a new major version until you give --major. check --online notes a newer release.

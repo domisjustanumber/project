@@ -1,6 +1,6 @@
 # KAX0 — The decisions of the kit are in agents-and-adr-process/decisions/
 
-**Status:** accepted, 2026-11-23 (user, "for now, a decisions folder under agents-and-adr-process. That may change.").
+**Status:** superseded by [F3BD](F3BD-the-kit-fits-the-workspace-layout-and-rules.md), 2026-12-11. Was accepted, 2026-11-23 (user, "for now, a decisions folder under agents-and-adr-process. That may change.").
 
 ## Decision
 

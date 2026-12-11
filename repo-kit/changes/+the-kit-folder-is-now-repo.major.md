@@ -1,0 +1,1 @@
+The kit folder is now repo-kit/ and its files are in root/. The skills are in .agents/skills/, and .claude/skills is a local link that tools/link_skills.py makes. A repo that took the kit before this version follows the README section "Move a repo to the layout of kit 1.0.0".
