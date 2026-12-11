@@ -73,3 +73,8 @@ result.
   [Turn on the workflow](../README.md#turn-on-the-workflow).
 
 ## Requests
+- **The UI style unit in freemocap and skellycam.** Both hold the tools, the skill and the UI rule
+  as local files on the branch `agent/ui-style-system` of the forks. With the next
+  `tools/kit_sync.py pull`, they become kit units. Fill in `[values]` and `[check_ui_style]`, and
+  keep the style copy from freemocap as a local rule
+  ([ADR-8NNK](entries/8NNK-the-ui-style-system-is-a-kit-unit.md)).

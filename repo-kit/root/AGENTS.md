@@ -55,6 +55,7 @@ Before you add or change a skill, an `AGENTS.md` or a `CLAUDE.md`, load the skil
 | [`add-change-note`](.agents/skills/add-change-note/SKILL.md) | Write the change note of a change that a user can see |
 | [`release-version`](.agents/skills/release-version/SKILL.md) | Find the next version, release it, or fix a failed version check |
 | [`writing-for-agents`](.agents/skills/writing-for-agents/SKILL.md) | Write or review a skill, an `AGENTS.md` or a `CLAUDE.md`. Imported: do not edit it. |
+| [`ui-style-system`](.agents/skills/ui-style-system/SKILL.md) | Change the UI: a screen, a component, a style, a colour, an icon, a dialog or a tooltip. Fix a finding of the UI style check. Only in a repository with a UI. |
 | {{SKILL_NAME}} | {{WHEN_TO_USE_IT}} |
 
 ## 3. Install and Test
@@ -111,6 +112,22 @@ Each text file uses LF line ends, on each system. The kit block of `.gitattribut
 write LF, also when `core.autocrlf` is set. Do not change that block.
 `tools/check_line_ends.py` fails a commit and CI when the index holds a CRLF line end.
 To repair the index, run `git add --renormalize .` and commit the result by itself.
+<!-- /kit -->
+
+### UI style
+
+<!-- kit:ui-style -->
+The UI uses one style system: the tokens in `{{UI_TOKEN_FILE}}`, the shared components in
+`{{UI_COMPONENT_DIR}}`, and one type scale and corner scale.
+Load the skill [`ui-style-system`](.agents/skills/ui-style-system/SKILL.md) before you change the UI.
+Use a shared component or class when one does the job. When it does not, extend it, so that each
+screen uses the same parts.
+Keep literal colours, ramp tokens and z-index numbers in the token files, and keep sizes on the scale.
+`tools/check_ui_style.py` checks these rules. The pre-commit hook runs it on the files of the
+commit, and the agent hook `tools/ui_style_hook.py` runs it after each UI edit. The header of the
+hook gives the entry for `.claude/settings.json`. Another agent can run the same command after each
+edit. A file fails when it has more findings than the baseline `{{UI_BASELINE}}`. A raised count of
+the baseline needs the agreement of the user and a decision entry.
 <!-- /kit -->
 
 ### Other systems only through certify

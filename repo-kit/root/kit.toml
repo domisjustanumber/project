@@ -19,6 +19,11 @@ SELF_TEST = "the self-test of the project"  # The self-test, as AGENTS.md and th
 CERTIFY_SPEC = "specs/certify.md"  # The spec that holds the certify check names.
 CERTIFY_REPO = "certify"  # The repository of the certify contract report-format.md.
 RULES_ENTRY_LINK = "[ADR-0001](decisions/entries/0001-decision-log-agents-md-and-private-data.md)"  # The link from AGENTS.md to the entry of this repository that gives the rules of the log, of plans/ and of private data.
+UI_TOKEN_FILE = "app-ui/src/styles/color.css"  # The file that defines the colour, ramp and z-index tokens.
+UI_COMPONENT_DIR = "app-ui/src/components/ui-components"  # The folder of the shared UI components.
+UI_STYLE_SOURCE = "This repository is the source of the shared style."  # One line on where the shared style is made, for example "The FreeMoCap repository is the source of the shared style. Its `tools/style_copy.py` copies it here."
+UI_DESIGN_NOTES = "the UI rules of `AGENTS.md`"  # Where the design notes are, for example "`app-ui/design-system/README.md`".
+UI_BASELINE = "app-ui/ui-style-baseline.json"  # The ratchet baseline of tools/check_ui_style.py, as AGENTS.md names it.
 
 [check_decision_log]
 # module_logs = ["server/decisions"]  # The folder of each module log.
@@ -53,6 +58,22 @@ RULES_ENTRY_LINK = "[ADR-0001](decisions/entries/0001-decision-log-agents-md-and
 # certify_spec = "specs/certify-checks.yaml"  # The list of the check names (format 5.7, its YAML form).
 # self_test = "the self-test of the project"  # The self-test, in the advice of a refusal line.
 # certify_contract = "the certify contract"  # In the refusal line for a new check.
+
+[check_ui_style]
+# ui_roots = ["app-ui/src"]  # The UI folders that the check reads. Default: none, and the check passes.
+# exclude = []  # Folders in ui_roots that the check does not read, for example a copied folder.
+# exclude_patterns = []  # File name patterns that the check does not read, for example "*.test.tsx".
+# token_files = ["app-ui/src/styles/color.css"]  # Only these files define colours, ramps and z-index values.
+# component_dir = "app-ui/src/components/ui-components"  # Raw elements and inline styles are allowed here.
+# literal_paths = []  # Files or folders that can hold literal colours, for example flag icons.
+# element_paths = []  # Files or folders that can hold raw elements.
+# runtime_tokens = []  # Prefixes of tokens that a script sets at run time.
+# ramp_prefixes = ["--gray-", "--red-", "--green-", "--blue-", "--warning-"]
+# raw_elements = ["button", "checkbox", "dialog", "select", "svg", "switch"]
+# font_sizes_px = []  # The type scale in px. Empty: no size check.
+# radii_px = []  # The corner scale in px. Empty: no corner check.
+# baseline = ""  # The JSON file of the ratchet counts. Empty: each finding is an error.
+# copy_record = ""  # The record of a style copy from another repository, with files and tree_sha256.
 
 [versioning]
 # tag_prefix = "v"  # The text before the version in a release tag.

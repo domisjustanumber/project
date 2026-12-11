@@ -21,6 +21,7 @@ A skill has one of three sources:
 | [`verify-on-other-systems`](verify-on-other-systems/SKILL.md) | Kit |
 | [`add-change-note`](add-change-note/SKILL.md) | Kit |
 | [`release-version`](release-version/SKILL.md) | Kit |
+| [`ui-style-system`](ui-style-system/SKILL.md) | Kit. Only for a repository with a UI. |
 | [`writing-for-agents`](writing-for-agents/SKILL.md) | Imported through the kit: [mattpocock/skills](https://github.com/mattpocock/skills), MIT licence. The tag is in its `UPSTREAM.toml`. |
 <!-- /kit -->
 

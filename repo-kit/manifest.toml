@@ -254,3 +254,24 @@ path = ".agents/skills/writing-for-agents/SKILL-MECHANICS.md"
 
 [[file]]
 path = ".agents/skills/writing-for-agents/agents/openai.yaml"
+
+# The UI style unit (ADR-8NNK). A repository with no UI puts these unit IDs in `skip` of `[sync]`.
+[[file]]
+path = ".agents/skills/ui-style-system/SKILL.md"
+
+[[file]]
+path = "tools/check_ui_style.py"
+
+[[file]]
+path = "tools/ui_style_hook.py"
+
+[[file]]
+path = "tools/tests/test_check_ui_style.py"
+
+[[block]]
+path = "AGENTS.md"
+name = "ui-style"
+
+[[block]]
+path = ".pre-commit-config.yaml"
+name = "ui-style-hook"

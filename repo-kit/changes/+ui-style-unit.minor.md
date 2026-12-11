@@ -1,0 +1,1 @@
+Add the UI style unit: tools/check_ui_style.py, the agent hook tools/ui_style_hook.py, their tests, the skill ui-style-system, the block ui-style of AGENTS.md and the hook ui-style-hook of .pre-commit-config.yaml. The table [check_ui_style] of kit.toml configures the check, and a repository with no UI skips the unit.

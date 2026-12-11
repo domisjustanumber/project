@@ -24,6 +24,7 @@ These entries are `accepted`.
 | [F3BD](entries/F3BD-the-kit-fits-the-workspace-layout-and-rules.md) | The kit fits the workspace: `repo-kit/`, skills in `.agents/skills/`, a kit cache, workspace rules win | accepted |
 | [T8VP](entries/T8VP-writing-for-agents-is-an-imported-kit-skill.md) | `writing-for-agents` is an imported kit skill: the upstream text, hashes, a review step, a weekly PR | accepted |
 | [XV3B](entries/XV3B-a-product-release-is-a-set-of-exact-repo-versions.md) | A product release is a set of exact repo versions: independent SemVer, exact pins in each repo, releases from the bottom up | accepted |
+| [8NNK](entries/8NNK-the-ui-style-system-is-a-kit-unit.md) | The UI style system is a kit unit: `check_ui_style.py`, an agent hook, the skill `ui-style-system` and a rule in `AGENTS.md` | accepted |
 
 ### Proposed
 
