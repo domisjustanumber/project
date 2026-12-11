@@ -85,3 +85,12 @@ repos:
         language: system
         pass_filenames: false
       # /kit
+      # kit:ui-style-hook
+      # A UI file of the commit with more style findings than the baseline (tools/check_ui_style.py).
+      # A repository with no ui_roots in [check_ui_style] of kit.toml passes.
+      - id: ui-style
+        name: UI style system
+        entry: uv run python tools/check_ui_style.py
+        language: system
+        files: \.(css|ts|tsx)$
+      # /kit
