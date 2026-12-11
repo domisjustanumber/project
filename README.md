@@ -11,6 +11,7 @@ project/
 ├── poe_tasks.toml
 ├── scripts/
 ├── tests/
+├── worktrees/                     # ignored; disposable Git worktrees live here
 └── repos/                         # ignored by the outer repository
     ├── freemocap/
     ├── sdk/                       # independent shared SDK development
@@ -18,6 +19,7 @@ project/
     ├── skellytracker/
     ├── skellyforge/
     ├── freemocap_blender_addon/
+    ├── freemocap.github.io/       # federated documentation hub (docs.freemocap.org)
     └── utils/
         ├── skellylogs/
         ├── skellypings/
@@ -27,7 +29,7 @@ project/
 No application source is copied into this repository. No submodules are used.
 Every child retains its own Git history, remotes, branches, and environment.
 
-The `sdk` checkout is managed by setup, status, fetch and pull, targeting `sfn26`.
+The `sdk` checkout is managed by setup, status, fetch and pull, targeting `main`.
 It is not a dependency of the current Core application. SDK development temporarily
 maintains parallel implementations while SkellyClicker adopts the shared packages;
 SkellyCam and Core adoption follow later. `align` and dependency branch switching
@@ -94,6 +96,7 @@ Run from the workspace root or use `poe -C /path/to/project <command>`.
 | `poe setup --core-branch BRANCH` | Override the initial core clone branch |
 | `poe switch BRANCH --dry-run` | Preview core and dependency branch selection from local refs |
 | `poe switch BRANCH` | Select core and the dependency branches declared in that core branch |
+| `poe branch NAME [--stack \| --all \| REPOS...]` | Create a local working branch off each selected repo's base branch (`--from REF`, `--dry-run`) |
 | `poe organize` | Move legacy top-level checkouts under repos/ |
 | `poe status` | Show branches, local changes, cached upstream counts, core lock SHAs |
 | `poe status --json` | Structured status with full SHAs |

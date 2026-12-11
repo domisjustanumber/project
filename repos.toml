@@ -6,7 +6,7 @@ core = "freemocap"
 name = "freemocap"
 path = "repos/freemocap"
 url = "https://github.com/freemocap/freemocap"
-branch = "sfn26"
+branch = "development"
 
 [[repos]]
 name = "skellycam"
@@ -49,4 +49,11 @@ branch = "main"
 name = "sdk"
 path = "repos/sdk"
 url = "https://github.com/freemocap/sdk"
-branch = "sfn26"
+branch = "main"
+
+# Federated documentation hub (docs.freemocap.org).
+[[repos]]
+name = "freemocap.github.io"
+path = "repos/freemocap.github.io"
+url = "https://github.com/freemocap/freemocap.github.io"
+branch = "main"

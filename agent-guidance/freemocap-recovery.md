@@ -9,10 +9,10 @@ routes recovery; it does not declare every linked plan active or implemented.
 
 [repos.toml](../repos.toml) names canonical checkouts;
 [Core's source declarations](../repos/freemocap/pyproject.toml) identify editable
-paths and branch targets. Preserve dirty working trees. Alternate cleanup/theme
-checkouts and `skellyforge-worktrees/` belong to separate workstreams. Select one
-only when the current task explicitly identifies it. This workspace uses
-independent repositories, so ignore rules and tests belong to each owner.
+paths and branch targets. Preserve dirty working trees. Disposable worktrees
+live under `worktrees/`; select one only when the current task explicitly
+identifies it. This workspace uses independent repositories, so ignore rules
+and tests belong to each owner.
 
 Before resuming an edit, review the actual relevant patch hunks in the owning
 repository, including staged changes when present, and read relevant untracked
