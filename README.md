@@ -106,6 +106,7 @@ Run from the workspace root or use `poe -C /path/to/project <command>`.
 | `poe align` | Fetch, align and pull core dependencies, then refresh Python environments |
 | `poe align --force` | Same, discarding tracked dependency edits |
 | `poe test-tools` | Run tooling tests using disposable Git repositories and mocked uv installs |
+| `poe check-references` | Check the citation markers and `references.bib` of the workspace with the kit checker |
 | `poe test-reference` | Run fresh FreeMoCap posthoc processing and prepared-data consumer tests |
 | `poe test-reference-consumers` | Run only consumers, reusing prepared results |
 | `poe test-reference-fresh` | Run only fresh calibration and mocap in isolated scratch space |
