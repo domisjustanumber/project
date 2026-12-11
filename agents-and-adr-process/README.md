@@ -606,6 +606,102 @@ A branch that started before the repo took the kit has the old layout. When you 
 It also checks that no unit holds the name of a repo, and that each placeholder of a unit has a
 value in the [`kit.toml`](bootstrap/kit.toml) template.
 
+## Versions and releases
+
+Each repo that ships code uses the same SemVer process ([ADR-8VYF](decisions/entries/8VYF-semver-versions-change-notes-and-pinned-releases.md)).
+The repos that a freemocap installer contains take it first, through the kit. The other repos take
+it when they choose.
+
+### The rule
+
+- **Form.** `MAJOR.MINOR.PATCH`, with the pre-release forms `-alpha.N`, `-beta.N` and `-rc.N` only.
+  A new stage starts at `.0`. At `0.y.z`, a break steps the minor version.
+- **Each file.** The release tag is `v<version>`, annotated. Python metadata holds the PEP 440 form
+  (`2.0.0a26`). `__version__`, `package.json`, `Cargo.toml` and `tauri.conf.json` hold the SemVer
+  form, with no `v`. Build metadata (`+<number>.g<sha>`) is added only by a build, never committed.
+- **One version for each repo.** Each package of a repo has the repo version. A package gets its own
+  version and its own tags (`<package>-v<version>`) only when it is published on its own schedule.
+- **Change notes set the step.** A change that a user can see adds one file
+  `changes/<name>.<major|minor|patch>.md`. The largest kind since the last release sets the next
+  version. towncrier writes the notes into `CHANGELOG.md` at the release. Commit messages stay plain
+  English and do not set the version.
+- **Release.** `tools/release.py bump` runs towncrier and bumpver, commits `Release v<version>.`
+  and makes the tag. `tools/release.py publish` shows the commit and the tag, asks, and pushes both
+  in one atomic push. bumpver does not commit, tag or push.
+- **A tag does not move.** A defect in a release gets a new version.
+- **Spec versions.** A file format has a spec version in SemVer that skellyspecs owns. A release of
+  a repo does not change it. When the format changes, the spec takes the version of the first app
+  release that writes it.
+
+### Adopt the process in a repo
+
+1. Add `bumpver` and `towncrier` to the dev group, at releases at least 14 days old.
+2. Add the bumpver config to `pyproject.toml` (or `bumpver.toml`). Use `{version}` for SemVer and
+   `{pep440_version}` for Python metadata. For example:
+
+   ```toml
+   [tool.bumpver]
+   current_version = "2.0.0-alpha.26"
+   version_pattern = "MAJOR.MINOR.PATCH[-TAG.NUM]"
+   commit = false
+   tag = false
+   push = false
+
+   [tool.bumpver.file_patterns]
+   "pyproject.toml" = ['current_version = "{version}"', 'version = "{pep440_version}"  # bumpver']
+   "src/package/__init__.py" = ['__version__ = "{version}"']
+   "ui/package.json" = ['"version": "{version}"']
+   ```
+
+3. Run `tools/kit_sync.py pull`. It brings `tools/release.py`, `towncrier.toml`, the workflow
+   `versions.yml`, the hook `versions`, the block `versions` of `AGENTS.md` and the skills
+   `add-change-note` and `release-version`.
+4. Set `[versioning]` in `kit.toml`: at least `code_paths`, and `release_branches` when releases
+   come from a branch other than `main`.
+5. Add `CHANGELOG.md` with the line `<!-- towncrier release notes start -->`.
+6. Make the label `no-change-note` in the GitHub repo.
+7. Remove the old bump commands, for example `poe bump-alpha`, and the bumpver `commit`, `tag` and
+   `push` settings.
+
+### Move from CalVer
+
+pip sorts `2.0.0` below a CalVer version such as `2025.10.1024`. Thus a plain `pip install` keeps
+the newest CalVer release after a repo moves to SemVer. A maintainer of the PyPI project does these
+steps, in this order:
+
+1. Publish the code of the last CalVer release again as `1.0.0`, from a branch made at its tag.
+2. Yank each CalVer release on PyPI. pip still installs a yanked release for an exact pin
+   (`==2025.4.1037`), so the old freemocap releases continue to install.
+3. Publish the first SemVer release of the new code, for example `2.0.0-alpha.0`.
+
+### Pins in a product
+
+A product that bundles repos, for example the freemocap installer, pins each repo to one release:
+
+- `project.dependencies` gives the exact version (`skellycam==2.0.0a7`). It gives no range.
+- The workspace sources give the tag of the same release (`tag = "v2.0.0-alpha.7"`), not a branch.
+- The CI checkout clones the tag and fails when the package version is not the tag version. A
+  release build fails when a source is a branch.
+- The build records the name, version, tag and commit of each bundled repo. The About screen and
+  the telemetry show them, and each release attaches them as `versions.json`.
+- The workspace commands check out the pinned tags. A working branch starts from a tag.
+
+### Versions of the kit
+
+The kit has its own SemVer version, in [`manifest.toml`](manifest.toml) and
+[`bumpver.toml`](bumpver.toml). Its tags are `kit-v<version>`, and its change notes are in
+[`changes/`](changes/) and [`CHANGELOG.md`](CHANGELOG.md).
+
+- **Major:** a repo must act when it pulls, for example a unit moves, a new table of `kit.toml` is
+  required or a unit is removed.
+- **Minor:** a new unit, check or skill that a repo can take with no other change.
+- **Patch:** a change of wording, or a fix.
+
+Run the release commands from the root of this repository:
+`python agents-and-adr-process/bootstrap/tools/release.py --root agents-and-adr-process --config release.toml next`.
+A change of the kit text adds a change note in `changes/` of the kit. A repo gives a change back
+only to this repository, through `propose`. A repo never takes kit text from another repo.
+
 ## Keep the kit current
 
 This section applies until skellytracker takes `tools/kit_sync.py`. Then `pull` and `propose`
