@@ -4,8 +4,10 @@
 Usage::
 
     python tools/kit_sync.py check                 # offline: the kit text against kit.toml
-    python tools/kit_sync.py pull [SHA]            # take the kit at SHA (default: HEAD of the kit)
+    python tools/kit_sync.py check --online        # also fetch the kit and note a newer release
+    python tools/kit_sync.py pull [REF]            # take the kit at REF (default: see "Where the kit is")
     python tools/kit_sync.py pull --replace UNIT   # also write the kit text over a refused local text
+    python tools/kit_sync.py pull --major          # take a version that breaks the rules of the old one
     python tools/kit_sync.py propose [UNIT ...]    # write the local changes into the kit working tree
     python tools/kit_sync.py propose --new UNIT    # add a new unit to the kit
     python tools/kit_sync.py propose --fill NAME --literal NAME   # how to read a value in a changed line
@@ -26,9 +28,10 @@ The table ``[values]`` of ``kit.toml`` gives the value of each name. A value is 
 
 ``kit.toml`` is in the repository root. The repository owns its tables: ``[sync]`` (``adopt``, the
 unit IDs that the repository takes, default all; ``skip``, the unit IDs that it does not take;
-``kit``, the path of the kit checkout), ``[values]``, and one table for each check tool. The table
-``[kit]`` at its end is written by ``pull`` and ``propose``: ``commit``, the full SHA of the kit
-commit taken; ``[kit.hashes]``, the SHA-256 of the filled text of each unit at that commit; and
+``kit``, the path of a local kit checkout; ``url``, the git address of the kit repository, default
+``https://github.com/freemocap/project``), ``[values]``, and one table for each check tool. The
+table ``[kit]`` at its end is written by ``pull`` and ``propose``: ``commit``, the full SHA of the
+kit commit taken; ``version``, the kit version of that commit; ``[kit.hashes]``, the SHA-256 of the filled text of each unit at that commit; and
 ``[kit.pending]``, the SHA-256 of each local change that ``propose`` wrote into the kit. ``values``
 is the SHA-256 of ``[values]`` at the last pull, so that ``check`` finds a value that ``pull`` did
 not fill in yet.
@@ -41,7 +44,9 @@ not fill in yet.
   text when the local text did not change. It keeps a local change when the kit did not change the
   unit. It refuses when both changed, or when a unit with no hash has a different local text. A copy
   of the kit file with its placeholders not filled in is not a change. A refusal prints the
-  difference and writes nothing. When the pull writes a new ``tools/kit_sync.py``, the new tool
+  difference and writes nothing. ``pull`` prints the notes of each kit version after the version in
+  ``kit.toml``, from the ``CHANGELOG.md`` of the kit. It refuses a new major version until you give
+  ``--major``, so that you read the notes of the breaking change first. When the pull writes a new ``tools/kit_sync.py``, the new tool
   runs the pull once more, so that it can write the state that it knows. ``--replace UNIT`` writes the kit text for that
   unit. Then the tool writes the commit and the hashes.
 - ``propose`` writes each changed unit into the kit working tree, with the values changed back to
@@ -52,10 +57,17 @@ not fill in yet.
   new citation of a decision entry: the kit text cites only the kit entry 0001. A new block needs
   its marker lines in the kit file first. ``propose`` never commits and never pushes.
 
-The tool finds the kit checkout with ``--kit PATH``, then ``kit`` in ``[sync]``, then ``../project``,
-or two folders up when this repository is in the ``repos/`` folder of that checkout.
-For now the kit is on the branch ``dom/agents-and-adr-kit`` of that checkout, not on ``main``:
-``pull`` and ``propose`` use its HEAD, so check out that branch there.
+Where the kit is:
+
+- A local checkout: ``--kit PATH``, then the first folder above this repository that holds
+  ``repo-kit/manifest.toml`` (a repository in the ``repos/`` folder of the workspace finds the
+  workspace), then ``kit`` in ``[sync]``. ``pull`` takes its HEAD. Use a local checkout to change
+  the kit.
+- Else the cache. ``pull`` fetches the kit repository at ``url`` into one bare clone for each system
+  (``$XDG_CACHE_HOME/kit-sync``, ``~/.cache/kit-sync``, or ``%LOCALAPPDATA%\\kit-sync`` on Windows)
+  and takes its newest release tag ``kit-v<version>``. Before the first release it takes the HEAD
+  of the default branch and says so. ``check --online`` uses the same cache.
+- ``propose`` needs a local checkout. It does not use the cache.
 
 The tool writes LF line ends into each file that it writes. It reads CRLF as LF.
 
@@ -81,6 +93,11 @@ from pathlib import Path
 KIT_FOLDER = "repo-kit"
 # The folder and the text folder of the kit before kit-v1.0.0. The tool reads both layouts.
 LAYOUTS = ((KIT_FOLDER, "root"), ("agents-and-adr-process", "bootstrap"))
+DEFAULT_URL = "https://github.com/freemocap/project"
+TAG_PREFIX = "kit-v"
+CHANGELOG = "CHANGELOG.md"
+CACHE_ENV = "KIT_SYNC_CACHE"  # The folder of the kit cache. The tests set it.
+SEMVER = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?")
 MANIFEST = "manifest.toml"
 CONFIG = "kit.toml"
 STATE_HEADER = "# The table [kit] is written by tools/kit_sync.py pull and propose. Do not edit it."
@@ -386,14 +403,99 @@ def resolve(kit: Path, commit: str) -> str:
 
 
 def find_kit(root: Path, config: dict, given: str | None) -> Path | None:
-    configured = given or config.get("sync", {}).get("kit")
+    """A kit checkout on this system: --kit, then a folder above the repository, then ``kit`` in [sync]."""
+    if given:
+        path = (root / given).resolve()
+        return path if disk_layout(path) else None
+    found = next((p for p in root.resolve().parents if disk_layout(p)), None)
+    if found:
+        return found
+    configured = config.get("sync", {}).get("kit")
     if configured:
         path = (root / configured).resolve()
-    elif root.resolve().parent.name == "repos":
-        path = root.resolve().parents[1]
+        return path if disk_layout(path) else None
+    return None
+
+
+def version_key(version: str) -> tuple:
+    """The SemVer order of a version: a pre-release comes before its release."""
+    match = SEMVER.fullmatch(version)
+    if not match:
+        raise KitError(f"{version!r} is not a SemVer version")
+    major, minor, patch, pre = match.groups()
+    if pre is None:
+        return int(major), int(minor), int(patch), (1,)
+    parts = tuple((0, int(x), "") if x.isdigit() else (1, 0, x) for x in pre.split("."))
+    return int(major), int(minor), int(patch), (0, parts)
+
+
+def kit_version(kit: Path, commit: str) -> str | None:
+    text = git_show(kit, commit, MANIFEST)
+    version = tomllib.loads(text).get("version") if text else None
+    return version if isinstance(version, str) and SEMVER.fullmatch(version) else None
+
+
+def changelog_since(kit: Path, commit: str, old: str | None, new: str) -> list[str]:
+    """The sections of the kit changelog after version `old`, up to version `new`."""
+    text = norm(git_show(kit, commit, CHANGELOG) or "")
+    found = []
+    for section in re.split(r"(?m)^(?=## )", text):
+        match = re.match(r"## (\S+)", section)
+        if not match or not SEMVER.fullmatch(match[1]):
+            continue
+        key = version_key(match[1])
+        if (old is None or key > version_key(old)) and key <= version_key(new):
+            found.append(section.strip())
+    return found
+
+
+def cache_folder(url: str) -> Path:
+    if os.environ.get(CACHE_ENV):
+        base = Path(os.environ[CACHE_ENV])
+    elif os.name == "nt":
+        base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "kit-sync"
     else:
-        path = (root / ".." / "project").resolve()
-    return path if disk_layout(path) else None
+        base = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "kit-sync"
+    name = re.sub(r"[^A-Za-z0-9]+", "-", url).strip("-")[-40:]
+    return base / f"{name}-{hashlib.sha256(url.encode('utf-8')).hexdigest()[:8]}"
+
+
+def cached_kit(url: str) -> Path:
+    """A bare clone of the kit repository in the cache of this system, fetched now."""
+    path = cache_folder(url)
+    steps = [] if (path / "HEAD").is_file() else [["clone", "--bare", "--quiet", "--", url, str(path)]]
+    steps.append(["-C", str(path), "fetch", "--quiet", "--prune", "--force", "--tags", url, "+refs/heads/*:refs/heads/*"])
+    if steps[0][0] == "clone":
+        path.parent.mkdir(parents=True, exist_ok=True)
+    for step in steps:
+        out = subprocess.run([GIT, *step], capture_output=True, text=True, check=False)  # noqa: S603
+        if out.returncode:
+            raise KitError(f"kit: cannot fetch {url} into {path.as_posix()}: {out.stderr.strip()}")
+    return path
+
+
+def newest_tag(kit: Path) -> str | None:
+    out = subprocess.run(  # noqa: S603
+        [GIT, "-C", str(kit), "tag", "--list", f"{TAG_PREFIX}*"], capture_output=True, text=True, check=False
+    )
+    tags = [t for t in out.stdout.split() if SEMVER.fullmatch(t.removeprefix(TAG_PREFIX))]
+    return max(tags, key=lambda t: version_key(t.removeprefix(TAG_PREFIX))) if tags else None
+
+
+def kit_source(root: Path, config: dict, given: str | None, online: bool = True) -> tuple[Path, bool, str] | None:
+    """The kit to read, whether it is a local checkout, and the default commit to take.
+
+    A local checkout gives its HEAD. Else the tool fetches the kit repository (``url`` in [sync]) into
+    the cache of this system and gives its newest kit-v tag, or the HEAD of its default branch when
+    it has no tag yet.
+    """
+    local = find_kit(root, config, given)
+    if local:
+        return local, True, "HEAD"
+    if given or not online:
+        return None
+    kit = cached_kit(config.get("sync", {}).get("url", DEFAULT_URL))
+    return kit, False, newest_tag(kit) or "HEAD"
 
 
 def parse_manifest(text: str | None, where: str, texts: str = "root") -> list[Unit]:
@@ -450,7 +552,9 @@ def values_digest(values: dict[str, str]) -> str:
     return digest(json.dumps(values, sort_keys=True))
 
 
-def write_state(root: Path, commit: str, hashes: dict[str, str], pending: dict[str, str], values: str) -> None:
+def write_state(
+    root: Path, commit: str, hashes: dict[str, str], pending: dict[str, str], values: str, version: str | None = None
+) -> None:
     """Write the table [kit] at the end of kit.toml. The text above it stays."""
     path = root / CONFIG
     lines = norm(path.read_text(encoding="utf-8")).split("\n")
@@ -458,7 +562,9 @@ def write_state(root: Path, commit: str, hashes: dict[str, str], pending: dict[s
     later = [line for line in lines[cut:] if line.startswith("[") and line.strip() not in STATE_TABLES]
     if later:
         raise KitError(f"{CONFIG}: the table [kit] must be the last table; {later[0]} is after it")
-    state = [STATE_HEADER, "[kit]", f"commit = {toml_string(commit)}", f"values = {toml_string(values)}", "", "[kit.hashes]"]
+    state = [STATE_HEADER, "[kit]", f"commit = {toml_string(commit)}"]
+    state += [f"version = {toml_string(version)}"] if version else []
+    state += [f"values = {toml_string(values)}", "", "[kit.hashes]"]
     state += [f"{toml_string(k)} = {toml_string(v)}" for k, v in sorted(hashes.items())]
     if pending:
         state += ["", "[kit.pending]"] + [f"{toml_string(k)} = {toml_string(v)}" for k, v in sorted(pending.items())]
@@ -521,13 +627,13 @@ def check(root: Path) -> tuple[list[str], list[str]]:
     return errors, notes
 
 
-def newer_kit_note(root: Path, kit: Path) -> str | None:
-    """A note when the kit HEAD has another text for a unit of this repository."""
+def newer_kit_note(root: Path, kit: Path, target: str = "HEAD") -> str | None:
+    """A note when the kit at `target` has another text for a unit of this repository."""
     config = load_config(root) or {}
     commit = config.get("kit", {}).get("commit")
     if not commit:
         return None
-    head = resolve(kit, "HEAD")
+    head = resolve(kit, target)
     if head == commit:
         return None
     old = {u.id: u for u in manifest_at(kit, commit)}
@@ -535,10 +641,13 @@ def newer_kit_note(root: Path, kit: Path) -> str | None:
     changed = [u.id for u in units if u.id not in old or kit_unit(kit, head, u) != kit_unit(kit, commit, old[u.id])]
     if not changed:
         return None
-    return f"kit: the kit HEAD {head[:12]} has a newer text of {len(changed)} units; run `python tools/kit_sync.py pull`"
+    name = target if target.startswith(TAG_PREFIX) else f"HEAD {head[:12]}"
+    return f"kit: the kit {name} has a newer text of {len(changed)} units; run `python tools/kit_sync.py pull`"
 
 
-def pull(root: Path, kit: Path, target: str = "HEAD", replace: frozenset[str] = frozenset()) -> list[str]:
+def pull(
+    root: Path, kit: Path, target: str = "HEAD", replace: frozenset[str] = frozenset(), major: bool = False
+) -> list[str]:
     """Take the kit at `target`. Return the notes. Raise KitError for a refusal; then nothing changes."""
     config = load_config(root)
     if config is None:
@@ -548,6 +657,14 @@ def pull(root: Path, kit: Path, target: str = "HEAD", replace: frozenset[str] = 
     pin = state.get("commit")
     hashes, pending = dict(state.get("hashes", {})), dict(state.get("pending", {}))
     commit = resolve(kit, target)
+    old_version, new_version = state.get("version"), kit_version(kit, commit)
+    version_notes = changelog_since(kit, commit, old_version, new_version) if new_version else []
+    if old_version and new_version and version_key(new_version)[0] > version_key(old_version)[0] and not major:
+        raise KitError(
+            "\n\n".join(version_notes)
+            + f"\n\nkit: version {new_version} breaks the rules of version {old_version}. Read the notes above,"
+            " then pull again with --major; nothing changed"
+        )
     units = chosen(manifest_at(kit, commit), config)
     old = {u.id: u for u in manifest_at(kit, pin)} if pin else {}
     unknown = sorted(replace - {u.id for u in units})
@@ -610,8 +727,10 @@ def pull(root: Path, kit: Path, target: str = "HEAD", replace: frozenset[str] = 
             write_file(root / path, text)
     dropped = sorted(set(hashes) - set(new_hashes))
     notes += [f"{uid}: no longer taken from the kit; it is repo-owned now" for uid in dropped]
-    write_state(root, commit, new_hashes, new_pending, values_digest(values))
-    notes.append(f"kit: took {len(units)} units of kit commit {commit[:12]}")
+    write_state(root, commit, new_hashes, new_pending, values_digest(values), new_version)
+    notes += version_notes
+    named = f"version {new_version}, " if new_version else ""
+    notes.append(f"kit: took {len(units)} units of kit {named}commit {commit[:12]}")
     return notes
 
 
@@ -708,7 +827,7 @@ def propose(
         write_file(manifest_path, norm(read_file(manifest_path) or "").rstrip("\n") + "\n" + "\n".join(rows) + "\n")
         notes.append(f"{MANIFEST}: added {', '.join(u.id for u in added)}")
     if writes:
-        write_state(root, pin, hashes, pending, state.get("values", ""))
+        write_state(root, pin, hashes, pending, state.get("values", ""), state.get("version"))
         notes.append("kit: commit the kit files in a PR to freemocap/project; its subject cites the entry of this repository")
     else:
         notes.append("kit: no local change to propose")
@@ -717,13 +836,15 @@ def propose(
 
 def main(argv: list[str]) -> int:
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--kit", help="the path of the freemocap/project checkout")
+    common.add_argument("--kit", help="the path of a local checkout of the kit repository")
     parser = argparse.ArgumentParser(prog="kit_sync.py", description=__doc__.split("\n\n")[0])
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("check", parents=[common])
+    check_parser = commands.add_parser("check", parents=[common])
+    check_parser.add_argument("--online", action="store_true", help="also fetch the kit and note a newer release")
     pull_parser = commands.add_parser("pull", parents=[common])
-    pull_parser.add_argument("commit", nargs="?", default="HEAD")
+    pull_parser.add_argument("commit", nargs="?")
     pull_parser.add_argument("--replace", action="append", default=[], metavar="UNIT")
+    pull_parser.add_argument("--major", action="store_true", help="take a kit version that breaks the rules of the old one")
     propose_parser = commands.add_parser("propose", parents=[common])
     propose_parser.add_argument("units", nargs="*")
     propose_parser.add_argument("--new", action="append", default=[], metavar="UNIT")
@@ -734,35 +855,51 @@ def main(argv: list[str]) -> int:
     except SystemExit as error:
         return 2 if error.code else 0
     root = Path.cwd()
+    config = load_config(root) or {}
     try:
         if args.command == "check":
             errors, notes = check(root)
-            kit = find_kit(root, load_config(root) or {}, args.kit)
-            try:
-                note = newer_kit_note(root, kit) if kit and not errors else None
-            except KitError as error:
-                note = f"kit: no newer-kit note: {error}"
+            note = None
+            if not errors:
+                try:
+                    source = kit_source(root, config, args.kit, online=args.online)
+                    note = newer_kit_note(root, source[0], source[2]) if source else None
+                except KitError as error:
+                    note = f"kit: no newer-kit note: {error}"
             print("\n".join(errors + notes + ([note] if note else [])))
             return 1 if errors else 0
-        kit = find_kit(root, load_config(root) or {}, args.kit)
-        if kit is None:
-            print(f"kit: no {KIT_FOLDER}/{MANIFEST} found; clone https://github.com/freemocap/project to ../project or give --kit")
-            return 1
-        if args.command == "pull":
-            own = root / "tools" / "kit_sync.py"
-            before = read_file(own)
-            print("\n".join(pull(root, kit, args.commit, frozenset(args.replace))))
-            if read_file(own) != before and os.environ.get(RERUN) != "1":
-                # The pull wrote a new kit_sync.py. The new tool can write more state, so it runs once more.
-                print("kit: the pull changed tools/kit_sync.py; the new tool runs the pull once more")
-                return subprocess.run([sys.executable, str(own), *argv[1:]], env={**os.environ, RERUN: "1"}, check=False).returncode  # noqa: S603
+        if args.command == "propose":
+            kit = find_kit(root, config, args.kit)
+            if kit is None:
+                url = config.get("sync", {}).get("url", DEFAULT_URL)
+                print(
+                    f"kit: propose writes into a local checkout of the kit, and there is none. Clone {url},"
+                    " check out a new branch there, and give its path with --kit (or set kit in [sync] of kit.toml)"
+                )
+                return 1
+            print("\n".join(propose(root, kit, args.units, args.new, frozenset(args.fill), frozenset(args.literal))))
             return 0
-        print("\n".join(propose(root, kit, args.units, args.new, frozenset(args.fill), frozenset(args.literal))))
+        source = kit_source(root, config, args.kit)
+        if source is None:
+            print(f"kit: no {KIT_FOLDER}/{MANIFEST} in {args.kit}")
+            return 1
+        kit, local, default = source
+        if not local and default == "HEAD":
+            print(f"kit: the kit has no {TAG_PREFIX} release tag yet; the pull takes the HEAD of its default branch")
+        own = root / "tools" / "kit_sync.py"
+        before = read_file(own)
+        print("\n".join(pull(root, kit, args.commit or default, frozenset(args.replace), args.major)))
+        if read_file(own) != before and os.environ.get(RERUN) != "1":
+            # The pull wrote a new kit_sync.py. The new tool can write more state, so it runs once more.
+            print("kit: the pull changed tools/kit_sync.py; the new tool runs the pull once more")
+            again = [*argv[1:]]
+            if not args.commit:
+                again.insert(1, resolve(kit, default))  # The same commit, also when a newer tag comes meanwhile.
+            return subprocess.run([sys.executable, str(own), *again], env={**os.environ, RERUN: "1"}, check=False).returncode  # noqa: S603
         return 0
     except KitError as error:
         print(error)
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv))

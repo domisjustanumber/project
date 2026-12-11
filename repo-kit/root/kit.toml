@@ -6,7 +6,8 @@
 [sync]
 # adopt = ["AGENTS.md#writing-rules"]  # Only these unit IDs of the kit manifest. Default: all units.
 # skip = [".github/workflows/doc-checks.yml"]  # The unit IDs that this repository does not take.
-# kit = "../project"  # The path of the freemocap/project checkout.
+# kit = "../project"  # The path of a local kit checkout. Only to change the kit: see tools/kit_sync.py.
+# url = "https://github.com/freemocap/project"  # The kit repository. pull takes its newest kit-v tag.
 
 [values]
 DEFAULT_BRANCH_TEXT = "`main`"  # The branch that PRs target, as Markdown text, for example "upstream `development`".

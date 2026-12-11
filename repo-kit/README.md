@@ -123,8 +123,11 @@ Each `{{NAME}}` is a placeholder. Put the value of each placeholder of a kit blo
 PRs target (question 2). `--new` uses it to rank entry IDs. Then run:
 
 ```sh
-python ../project/repo-kit/root/tools/kit_sync.py pull
+python tools/kit_sync.py pull --kit ../project
 ```
+
+`--kit` takes the kit from the same checkout that you copied the files from. Later pulls need no
+local checkout ([Commands](#commands)).
 
 It fills in the placeholders of the kit blocks and the kit files, and it writes the kit commit into
 `kit.toml`. Keep the lines `<!-- kit:<name> -->` and `<!-- /kit -->`: the sync needs them.
@@ -526,8 +529,9 @@ A repo that uses the kit takes each change of the kit. It also gives its own cha
 back to the kit. `tools/kit_sync.py` does both. The kit tools read the values of the repo from
 `kit.toml`, so each kit tool is the same file in each repo.
 
-For now the kit is on the branch `dom/agents-and-adr-kit`, not on `main`. `pull` and `propose` use
-the HEAD of the kit checkout, so check out that branch there. Read the kit log on that branch.
+A repo takes a released kit version, `kit-v<version>`, from the cache of `tools/kit_sync.py`. It
+needs no local checkout of this repository for that. To change the kit, work in a local checkout:
+`pull` and `propose` then use its HEAD.
 
 ### Kit text and repo text
 
@@ -558,30 +562,39 @@ the value, in one line of text.
 
 | Table | Content |
 |---|---|
-| `[sync]` | `adopt`: only these unit IDs (default: all units). `skip`: the unit IDs that the repo does not take. A repo with no certify self-test can skip the other-systems rule: `AGENTS.md#other-systems`, `.pre-commit-config.yaml#other-systems-hook`, `tools/check_other_systems.py`, `tools/tests/test_other_systems.py` and `.agents/skills/verify-on-other-systems/SKILL.md`. A repo whose code runs in no certify run also skips the tree rule of certify: `certify-tree-rule.toml#certify-tree-rule` and `certify-tree-rule-cases.toml`. `kit`: the path of the kit checkout. |
+| `[sync]` | `adopt`: only these unit IDs (default: all units). `skip`: the unit IDs that the repo does not take. A repo with no certify self-test can skip the other-systems rule: `AGENTS.md#other-systems`, `.pre-commit-config.yaml#other-systems-hook`, `tools/check_other_systems.py`, `tools/tests/test_other_systems.py` and `.agents/skills/verify-on-other-systems/SKILL.md`. A repo whose code runs in no certify run also skips the tree rule of certify: `certify-tree-rule.toml#certify-tree-rule` and `certify-tree-rule-cases.toml`. `kit`: the path of a local kit checkout. `url`: the kit repository, default `https://github.com/freemocap/project`. |
 | `[values]` | The value of each placeholder |
 | `[check_decision_log]`, `[check_private_data]`, `[check_links]`, `[check_references]`, `[check_camera_media]` | The values of each tool. The docstring of the tool lists them. Keep each table, also when it is empty: `tools/kit_config.py` stops a tool when its table is missing, when a key is unknown, or when a value has the wrong type. The default of `golden_paths` allows no golden file. |
-| `[kit]` | `pull` and `propose` write it: the kit commit, the SHA-256 of `[values]` and of the filled text of each unit at that commit, and each local change that waits for the kit. Do not edit it. |
+| `[kit]` | `pull` and `propose` write it: the kit commit and its kit version, the SHA-256 of `[values]` and of the filled text of each unit at that commit, and each local change that waits for the kit. Do not edit it. |
 
 ### Commands
 
-Run them in the repo root. The tool finds the kit in `../project`, or two folders up when the repo
-is in the `repos/` folder of this repository. `--kit PATH` gives another place.
+Run them in the repo root. The tool reads the kit from one of two places:
+
+- **A local checkout.** `--kit PATH`, then the first folder above the repo that holds
+  `repo-kit/manifest.toml`, then `kit` in `[sync]`. A repo in the `repos/` folder of this
+  repository finds this repository. `pull` takes its HEAD. Use a local checkout to change the kit.
+- **The cache.** With no local checkout, `pull` fetches the kit repository (`url` in `[sync]`) into
+  one bare clone for each system, and takes its newest release tag `kit-v<version>`. Before the
+  first release it takes the HEAD of the default branch and says so.
 
 - `uv run python tools/kit_sync.py check` needs no kit checkout. The doc test
   `tools/tests/test_kit_sync.py` runs it, so CI runs it. It fails when the text of a unit is not
   the kit text of the commit in `kit.toml`, and is not a change that waits for the kit. A local run
-  with a kit checkout also prints a note when the kit has a newer text. The note does not fail.
-- `uv run python tools/kit_sync.py pull [SHA]` takes the kit at SHA. The default is the HEAD of the
-  kit checkout. For each unit, the tool compares the kit text of the commit in `kit.toml`, the kit
+  with a kit checkout also prints a note when the kit has a newer text. `check --online` fetches the
+  cache and notes a newer release. The note does not fail.
+- `uv run python tools/kit_sync.py pull [REF]` takes the kit at REF, a tag or a commit. The default
+  is the HEAD of a local checkout, or the newest release tag of the cache. `pull` prints the notes of
+  each kit version after the version in `kit.toml`. It stops at a new major version: read the notes,
+  then give `--major`. For each unit, the tool compares the kit text of the commit in `kit.toml`, the kit
   text at SHA and the local text. It writes the kit text where the local text did not change. It
   keeps a local change where the kit did not change. It refuses when both changed, and when a unit
   that has no hash differs from the kit. A copy of the kit file with its placeholders not filled in
   is not a change. A refusal prints the difference and writes nothing. `--replace UNIT` writes the
   kit text over the local text of that unit.
 - `uv run python tools/kit_sync.py propose [UNIT ...]` writes each local change into the working tree
-  of the kit checkout, with each value changed back to its placeholder. It never commits and never
-  pushes. It refuses when the kit HEAD changed the unit after the commit in `kit.toml`. Then run
+  of a local kit checkout, with each value changed back to its placeholder. It does not use the
+  cache. It never commits and never pushes. It refuses when the kit HEAD changed the unit after the commit in `kit.toml`. Then run
   `pull` first. A value in a changed line becomes its placeholder only when the same line of the kit
   text has that placeholder at that place. In each other case the tool refuses. Then give
   `--fill NAME` (a placeholder) or `--literal NAME` (text). `--new UNIT` adds a new unit to the

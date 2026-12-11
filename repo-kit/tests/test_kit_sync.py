@@ -3,7 +3,9 @@
 Each test makes a kit checkout from this working tree in a temporary git repository, and a repository
 made from the kit as step 2 and step 3 of repo-kit/README.md say.
 """
+import contextlib
 import importlib.util
+import io
 import os
 from pathlib import Path
 import re
@@ -193,6 +195,94 @@ class KitSyncTests(unittest.TestCase):
         self.assertEqual({k: v for k, v in after.items() if k != "kit.toml"}, {k: v for k, v in before.items() if k != "kit.toml"})
         self.assertEqual(ks.load_config(self.repo)["kit"]["commit"], head)
         self.assertEqual(self.check_errors(), [])
+
+    # Where the kit is, versions and the cache.
+
+    def run_main(self, *args):
+        out = io.StringIO()
+        here = Path.cwd()
+        os.chdir(self.repo)
+        try:
+            with contextlib.redirect_stdout(out):
+                code = ks.main(["kit_sync.py", *args])
+        finally:
+            os.chdir(here)
+        return code, out.getvalue()
+
+    def use_cache(self):
+        os.environ[ks.CACHE_ENV] = str(self.kit.parent / "cache")
+        self.edit(self.repo / "kit.toml", "[sync]\n", f"[sync]\nurl = {ks.toml_string(self.kit.as_posix())}\n")
+
+    def release(self, version, note):
+        manifest = self.kit_file("manifest.toml")
+        manifest.write_text(re.sub(r'(?m)^version = ".*"', f'version = "{version}"', manifest.read_text(encoding="utf-8")), encoding="utf-8")
+        log = self.kit_file("CHANGELOG.md")
+        start = "<!-- towncrier release notes start -->\n"
+        log.write_text(log.read_text(encoding="utf-8").replace(start, f"{start}\n## {version} (2026-12-11)\n\n- {note}\n"), encoding="utf-8")
+        self.commit_kit(f"Release kit-v{version}.")
+        git(self.kit, "tag", f"kit-v{version}")
+
+    def test_a_repository_in_the_repos_folder_finds_the_kit_above_it(self):
+        child = self.kit / "repos" / "child"
+        child.mkdir(parents=True)
+        self.assertEqual(ks.find_kit(child, {}, None), self.kit.resolve())
+        self.assertIsNone(ks.find_kit(self.repo, {}, None))
+
+    def test_without_a_local_kit_pull_takes_the_newest_release_tag(self):
+        self.use_cache()
+        self.edit(self.kit_file("root/AGENTS.md"), "Use short sentences.", "Use short sentences. Use short words.")
+        self.release("1.0.0-alpha.1", "Short words.")
+        self.release("1.0.0", "The first release.")
+        self.edit(self.kit_file("root/AGENTS.md"), "Use short words.", "Use short words. Not released.")
+        self.commit_kit("not released")
+        code, out = self.run_main("pull")
+        self.assertEqual(code, 0, out)
+        text = (self.repo / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("Use short words.", text)
+        self.assertNotIn("Not released.", text)
+        self.assertEqual(ks.load_config(self.repo)["kit"]["version"], "1.0.0")
+        self.assertIn("## 1.0.0-alpha.1", out)
+        self.assertIn("## 1.0.0 ", out)
+        self.assertTrue(any((self.kit.parent / "cache").iterdir()))
+        self.assertEqual(self.check_errors(), [])
+
+    def test_without_a_release_tag_pull_takes_the_kit_head_and_says_so(self):
+        self.use_cache()
+        code, out = self.run_main("pull")
+        self.assertEqual(code, 0, out)
+        self.assertIn("no kit-v release tag yet", out)
+
+    def test_check_online_notes_a_newer_release(self):
+        self.use_cache()
+        self.edit(self.kit_file("root/AGENTS.md"), "Use short sentences.", "Use short sentences. Use short words.")
+        self.release("1.0.0", "Short words.")
+        code, out = self.run_main("check", "--online")
+        self.assertEqual(code, 0, out)
+        self.assertIn("kit-v1.0.0 has a newer text", out)
+        code, out = self.run_main("check")
+        self.assertNotIn("newer text", out)
+
+    def test_pull_stops_at_a_new_major_version_until_major(self):
+        self.release("1.0.0", "The first release.")
+        self.pull()
+        self.edit(self.kit_file("root/AGENTS.md"), "Use short sentences.", "Use short sentences. Use short words.")
+        self.release("2.0.0", "A rule changed.")
+        before = self.snapshot()
+        with self.assertRaisesRegex(ks.KitError, "--major"):
+            self.pull()
+        self.assertEqual(self.snapshot(), before)
+        ks.pull(self.repo, self.kit, "HEAD", frozenset(), major=True)
+        self.assertEqual(ks.load_config(self.repo)["kit"]["version"], "2.0.0")
+
+    def test_propose_needs_a_local_kit(self):
+        self.edit("AGENTS.md", "Use short sentences.", "Use short sentences. A local rule.")
+        code, out = self.run_main("propose")
+        self.assertEqual(code, 1)
+        self.assertIn("local checkout of the kit", out)
+
+    def test_the_version_order_puts_a_pre_release_before_its_release(self):
+        order = ["1.0.0-alpha.0", "1.0.0-alpha.1", "1.0.0-alpha.10", "1.0.0-beta.0", "1.0.0", "1.0.1", "1.1.0", "2.0.0"]
+        self.assertEqual(sorted(reversed(order), key=ks.version_key), order)
 
     def test_pull_takes_a_kit_change_when_the_local_text_did_not_change(self):
         self.edit(self.kit_file("root/AGENTS.md"), "Use short sentences.", "Use short sentences. Use short words.")

@@ -86,11 +86,14 @@ file and each block that `kit.toml` lists in `[kit.hashes]`. A block is the text
 `uv run pytest tools/tests` runs `tools/kit_sync.py check`. It fails when such a text is not the
 kit text.
 To change such a text, add a decision entry, change the text, and run
-`uv run python tools/kit_sync.py propose`. It writes the change into the kit checkout in
-`../project`. The kit change then needs its own PR to freemocap/project. Its commit subject cites
-the entry of this repository.
-To take a newer kit, run `uv run python tools/kit_sync.py pull`. Put the kit commit in the body of
-the commit that takes it.
+`uv run python tools/kit_sync.py propose`. It writes the change into a local checkout of the kit:
+the workspace folder above this repository, or the path in `kit` of `kit.toml`.
+Ask the user before you run `propose`, unless the task names that kit change.
+The kit change then needs its own PR to freemocap/project. Its commit subject cites the entry of
+this repository.
+To take a newer kit, run `uv run python tools/kit_sync.py pull`. It takes the newest kit release.
+Name the kit version and the kit commit in the commit that takes it, for example
+`Take kit version 1.2.0.`
 <!-- /kit -->
 
 <!-- kit:line-ends -->
