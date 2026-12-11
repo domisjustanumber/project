@@ -141,6 +141,9 @@ name = "log-change-steps"
 path = ".agents/skills/change-decision-log/SKILL.md"
 name = "log-change-rules"
 
+[[file]]
+path = ".agents/skills/change-decision-log/SIZE-LIMITS.md"
+
 [[block]]
 path = ".pre-commit-config.yaml"
 name = "gitleaks-hook"

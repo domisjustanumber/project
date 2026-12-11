@@ -1,12 +1,9 @@
 ---
 name: add-change-note
-description: Use this skill when a change alters what a user or a caller of a release gets (a fix, a new feature or a break), before you commit it, and when CI reports that a PR adds no change note.
+description: Change note for a change that alters what a user or a caller of a release gets (a fix, a new feature or a break). Use it before you commit that change, and when CI reports that a PR adds no change note.
 ---
 
 # Add a change note
-
-This skill uses ASD-STE100 Simplified Technical English.
-The rules of [`AGENTS.md`](../../../AGENTS.md#versions-and-releases) also apply.
 
 A change note is one file in `changes/`. The kind of each note sets the next version. towncrier
 writes the notes into `CHANGELOG.md` at the release. Commit messages do not set the version.

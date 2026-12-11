@@ -1,13 +1,9 @@
 ---
 name: release-version
-description: Use this skill when the user asks for a release, a pre-release or a new version, asks which version comes next, or when the version check of a commit or a tag fails.
+description: Release a version when the user asks for a release, a pre-release or a new version, or asks which version comes next, and when the version check of a commit or a tag fails.
 ---
 
 # Release a version
-
-This skill uses ASD-STE100 Simplified Technical English.
-The rules of [`AGENTS.md`](../../../AGENTS.md#versions-and-releases) also apply. A release tag
-needs the approval of the user before you push it ([`AGENTS.md`](../../../AGENTS.md#6-git-rules)).
 
 The version is SemVer: `MAJOR.MINOR.PATCH`, with the pre-release forms `-alpha.N`, `-beta.N` and
 `-rc.N`. The tag is `v<version>`. Python metadata holds the PEP 440 form of the same version, for

@@ -1,12 +1,9 @@
 ---
 name: lanes-and-worktrees
-description: Use this skill when you give work to other agents (lanes or sub-agents), and before you start, brief, review, merge or end such work, or make or remove a worktree.
+description: Lanes and worktrees. Use it when you give work to other agents (lanes or sub-agents), before you start, brief, review, merge or end such work, and before you make or remove a worktree.
 ---
 
 # Lanes and worktrees
-
-This skill uses ASD-STE100 Simplified Technical English.
-The rules of [`AGENTS.md`](../../../AGENTS.md) also apply.
 
 The coordinator is the session that gives work to other agents, reviews it and merges it. A lane is
 one agent that changes tracked files on its own branch, in its own worktree. A sub-agent is an agent
@@ -25,10 +22,8 @@ workspace, this skill stands alone.
 
 - Before the first lane starts, show the full checklist of the work to the user. Start no lane
   before the user approves it.
-- Make or delete a branch only with the word of the user. One message can name more than one
-  branch.
-- Each merge needs the word of the user, also a merge into the integration worktree. One word can
-  cover a list of reviewed merges that the message names.
+- A merge into the integration worktree is a merge. It also needs the word of the user
+  ([`AGENTS.md`](../../../AGENTS.md#6-git-rules)).
 
 ## Two ways of work
 
