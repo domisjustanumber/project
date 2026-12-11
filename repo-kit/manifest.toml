@@ -230,6 +230,10 @@ path = ".agents/skills/add-change-note/SKILL.md"
 [[file]]
 path = ".agents/skills/release-version/SKILL.md"
 
+[[block]]
+path = ".agents/skills/README.md"
+name = "skill-sources"
+
 [[file]]
 path = "tools/upstream_skills.py"
 

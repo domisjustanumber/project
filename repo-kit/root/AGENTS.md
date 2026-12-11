@@ -6,6 +6,9 @@ This rule applies to `AGENTS.md`, skills, decision entries and templates.
 Use short sentences. Use active voice. Use one instruction per sentence.
 Use "must" for a requirement.
 Keep technical names, field names, values, formulas, code and YAML unchanged.
+The STE rule gives the words of a text. The skill `writing-for-agents` gives the structure of a text
+for an agent. Use the two together.
+The STE rule does not apply to an imported skill. Its text stays as its source wrote it.
 <!-- /kit -->
 
 ## 1. Purpose
@@ -35,6 +38,12 @@ The skills are only in `.agents/skills/`.
 Claude Code reads `.claude/skills`, which is a local link to that folder.
 Run `uv run python tools/link_skills.py` once in each clone to make the link.
 Do not add a skill to `.claude/skills`.
+An imported skill comes from another repository. Its folder has an `UPSTREAM.toml` that names the
+source. [`.agents/skills/README.md`](.agents/skills/README.md) gives the source of each skill.
+Do not edit an imported skill. `tools/upstream_skills.py check` fails when its text is not the
+upstream text. Send a fix to the source. Then take the new release with
+`uv run python tools/upstream_skills.py update <name>`.
+Before you add or change a skill, an `AGENTS.md` or a `CLAUDE.md`, load the skill `writing-for-agents`.
 <!-- /kit -->
 
 | Skill | Use it to |
@@ -45,6 +54,7 @@ Do not add a skill to `.claude/skills`.
 | [`lanes-and-worktrees`](.agents/skills/lanes-and-worktrees/SKILL.md) | Give work to lanes or sub-agents, review or merge it, or make or remove a worktree |
 | [`add-change-note`](.agents/skills/add-change-note/SKILL.md) | Write the change note of a change that a user can see |
 | [`release-version`](.agents/skills/release-version/SKILL.md) | Find the next version, release it, or fix a failed version check |
+| [`writing-for-agents`](.agents/skills/writing-for-agents/SKILL.md) | Write or review a skill, an `AGENTS.md` or a `CLAUDE.md`. Imported: do not edit it. |
 | {{SKILL_NAME}} | {{WHEN_TO_USE_IT}} |
 
 ## 3. Install and Test
