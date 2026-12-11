@@ -5,7 +5,7 @@ rules that the kit gives to each repo. Read this file and [open-work.md](open-wo
 change the kit. The decisions of a repo that uses the kit stay in the log of that repo.
 
 This log uses the rules of the kit: the [Rules](../root/decisions/README.md#rules) of the kit
-index, and the skill [`change-decision-log`](../root/.claude/skills/change-decision-log/SKILL.md)
+index, and the skill [`change-decision-log`](../root/.agents/skills/change-decision-log/SKILL.md)
 for each change of the log. Write each entry from the kit
 [template.md](../root/decisions/template.md). The place of this log can change
 ([ADR-KAX0](entries/KAX0-the-kit-decision-log.md)).

@@ -8,7 +8,7 @@ file and [open-work.md](open-work.md) before you change {{AREAS}} or the agent i
 Each entry gives the decision, its reason, the evidence (when there is evidence), the alternatives
 rejected and a "Not repeated" section for pitfalls already found. When a decision changes, add a new
 entry that supersedes the old entry in full. The body of a decided entry changes only by the edits
-that the skill [`change-decision-log`](../.claude/skills/change-decision-log/SKILL.md) allows. To write an entry,
+that the skill [`change-decision-log`](../.agents/skills/change-decision-log/SKILL.md) allows. To write an entry,
 load that skill and use [template.md](template.md).
 
 ## Index
@@ -51,6 +51,6 @@ The open work is in [open-work.md](open-work.md).
 - Delete an open-work item when the work is done. Put a dated fact in `open-work.md` or in an
   entry, not in `AGENTS.md`.
 - Before you add or change an entry, a status or a row of a table, load the skill
-  [`change-decision-log`](../.claude/skills/change-decision-log/SKILL.md). It gives the rules for
+  [`change-decision-log`](../.agents/skills/change-decision-log/SKILL.md). It gives the rules for
   each change to a log.
 <!-- /kit -->

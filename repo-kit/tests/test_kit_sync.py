@@ -149,7 +149,7 @@ class KitSyncTests(unittest.TestCase):
         self.assertEqual(self.snapshot(), before)
         workflow = (self.repo / ".github/workflows/secrets.yml").read_text(encoding="utf-8")
         self.assertNotIn("branches:", workflow)  # The secret scan checks each push and each PR.
-        skill = (self.repo / ".claude/skills/change-decision-log/SKILL.md").read_text(encoding="utf-8")
+        skill = (self.repo / ".agents/skills/change-decision-log/SKILL.md").read_text(encoding="utf-8")
         self.assertIn(f"Until a commit is on {VALUES['DEFAULT_BRANCH_TEXT']}, cite", skill)
 
     def test_pull_writes_lf_line_ends(self):

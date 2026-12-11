@@ -26,7 +26,7 @@ its own log, [`decisions/`](decisions/README.md).
 | `tools/tests/conftest.py` and the ten `test_*.py` files | the same paths | Copy |
 | [`certify-tree-rule.toml`](root/certify-tree-rule.toml), [`certify-tree-rule-cases.toml`](root/certify-tree-rule-cases.toml) | the same paths, in the repo root | For each repo whose code runs in a certify run: today skellytracker, skellycam, freemocap, skellyforge, skellysync, skellylogs, skellypings and the Blender add-on. The block `certify-tree-rule` is the shared part of the rule that tells which changed files make the tree of a certify report modified. The repo adds its own table `[repo]` below the block. The cases file holds the shared test cases of the rule. |
 | [`CITATIONS.md`](root/CITATIONS.md) | `CITATIONS.md` | Copy. It gives the form of a citation marker and of a bibliography entry ([Citations](#citations)). Add `references.bib` in the repo root with the first source. |
-| [`.claude/skills/commit-files/SKILL.md`](root/.claude/skills/commit-files/SKILL.md), [`.claude/skills/change-decision-log/SKILL.md`](root/.claude/skills/change-decision-log/SKILL.md), [`.claude/skills/verify-on-other-systems/SKILL.md`](root/.claude/skills/verify-on-other-systems/SKILL.md), [`.claude/skills/kit-or-local/SKILL.md`](root/.claude/skills/kit-or-local/SKILL.md), [`.claude/skills/lanes-and-worktrees/SKILL.md`](root/.claude/skills/lanes-and-worktrees/SKILL.md) | the same paths | Copy. The first `pull` fills in their placeholders from `kit.toml`. |
+| [`.agents/skills/commit-files/SKILL.md`](root/.agents/skills/commit-files/SKILL.md), [`.agents/skills/change-decision-log/SKILL.md`](root/.agents/skills/change-decision-log/SKILL.md), [`.agents/skills/verify-on-other-systems/SKILL.md`](root/.agents/skills/verify-on-other-systems/SKILL.md), [`.agents/skills/kit-or-local/SKILL.md`](root/.agents/skills/kit-or-local/SKILL.md), [`.agents/skills/lanes-and-worktrees/SKILL.md`](root/.agents/skills/lanes-and-worktrees/SKILL.md) | the same paths | Copy. The first `pull` fills in their placeholders from `kit.toml`. |
 | `.pre-commit-config.yaml`, `.gitleaks.toml`, `.gitattributes` | the same paths | Copy. If the repo has a `.gitattributes`, put the kit block first in it. |
 | `.github/workflows/secrets.yml`, `.github/workflows/doc-checks.yml` | the same paths | Copy. The first `pull` fills in their placeholders from `kit.toml`. |
 | [`gitignore-additions.txt`](root/gitignore-additions.txt) | `.gitignore` | Append the lines, also the marker lines. Do not copy the file as `.gitignore`. |
@@ -72,14 +72,19 @@ the user tells you to.
 ### Step 2: Copy the files
 
 Copy each file of the table above. Keep the dot files: `.pre-commit-config.yaml`, `.gitleaks.toml`,
-`.claude/` and `.github/`. With a local checkout of freemocap/project in `../project`, for example:
+`.agents/` and `.github/`. With a local checkout of freemocap/project in `../project`, for example:
 
 ```sh
 KIT=../project/repo-kit/root
 cp -r "$KIT"/. .
 rm gitignore-additions.txt
 cat "$KIT/gitignore-additions.txt" >> .gitignore
+python tools/link_skills.py
 ```
+
+`tools/link_skills.py` makes `.claude/skills` a link to `.agents/skills`: a symbolic link on Linux
+and macOS, a directory junction on Windows. git does not track the link. After
+`uv run pre-commit install`, a hook makes the link in each new clone and worktree.
 
 Read each copied file before you change it.
 
@@ -137,7 +142,7 @@ Replace each other placeholder with the answer of the user or with project facts
 placeholder is a rule that does not apply, delete the full line. Then run:
 
 ```sh
-grep -rn "{{" AGENTS.md CLAUDE.md decisions/ tools/ .github/ .claude/
+grep -rn "{{" AGENTS.md CLAUDE.md decisions/ tools/ .github/ .agents/
 ```
 
 For a repo with modules, add the `AGENTS.md`, the `CLAUDE.md` and the `decisions/` folder of each
@@ -233,7 +238,7 @@ Put the kit in one commit, in one docs PR. Do not push without the approval of t
 - **One instruction in each sentence.** Use "must" for a requirement.
 - **Sections.** Keep the eight sections of the root template. Add project sections after section 4.
   Do not renumber a section: other files link to its anchor.
-- **Skills.** Put a long procedure in a skill (`.claude/skills/<skill>/SKILL.md`). An agent loads it
+- **Skills.** Put a long procedure in a skill (`.agents/skills/<skill>/SKILL.md`). An agent loads it
   only for its task. `AGENTS.md` lists each skill and when to use it.
 - **Permission summaries.** Before a tool call that needs permission, the agent writes one line that
   tells what the call does and what it changes.
@@ -468,7 +473,7 @@ it:
 - `tools/check_camera_media.py` refuses a camera recording or a camera frame in the files of a
   commit, by its extension and by its first bytes. The one exception is a golden reference file:
   its path starts with an item of `golden_paths` in `kit.toml`. `--all` lists the tracked files that the rule
-  refuses. The [`commit-files`](root/.claude/skills/commit-files/SKILL.md) skill gives the
+  refuses. The [`commit-files`](root/.agents/skills/commit-files/SKILL.md) skill gives the
   steps before a commit.
 - The `gitleaks` pre-commit hook scans each commit before it is made.
 - The `secrets.yml` workflow scans the history on each push. It downloads the pinned `gitleaks`
@@ -553,7 +558,7 @@ the value, in one line of text.
 
 | Table | Content |
 |---|---|
-| `[sync]` | `adopt`: only these unit IDs (default: all units). `skip`: the unit IDs that the repo does not take. A repo with no certify self-test can skip the other-systems rule: `AGENTS.md#other-systems`, `.pre-commit-config.yaml#other-systems-hook`, `tools/check_other_systems.py`, `tools/tests/test_other_systems.py` and `.claude/skills/verify-on-other-systems/SKILL.md`. A repo whose code runs in no certify run also skips the tree rule of certify: `certify-tree-rule.toml#certify-tree-rule` and `certify-tree-rule-cases.toml`. `kit`: the path of the kit checkout. |
+| `[sync]` | `adopt`: only these unit IDs (default: all units). `skip`: the unit IDs that the repo does not take. A repo with no certify self-test can skip the other-systems rule: `AGENTS.md#other-systems`, `.pre-commit-config.yaml#other-systems-hook`, `tools/check_other_systems.py`, `tools/tests/test_other_systems.py` and `.agents/skills/verify-on-other-systems/SKILL.md`. A repo whose code runs in no certify run also skips the tree rule of certify: `certify-tree-rule.toml#certify-tree-rule` and `certify-tree-rule-cases.toml`. `kit`: the path of the kit checkout. |
 | `[values]` | The value of each placeholder |
 | `[check_decision_log]`, `[check_private_data]`, `[check_links]`, `[check_references]`, `[check_camera_media]` | The values of each tool. The docstring of the tool lists them. Keep each table, also when it is empty: `tools/kit_config.py` stops a tool when its table is missing, when a key is unknown, or when a value has the wrong type. The default of `golden_paths` allows no golden file. |
 | `[kit]` | `pull` and `propose` write it: the kit commit, the SHA-256 of `[values]` and of the filled text of each unit at that commit, and each local change that waits for the kit. Do not edit it. |

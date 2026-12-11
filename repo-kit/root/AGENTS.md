@@ -29,16 +29,20 @@ Keep technical names, field names, values, formulas, code and YAML unchanged.
 
 <!-- kit:skills -->
 Load the skill that matches the task.
-If your agent does not support skills, read the file `.claude/skills/<skill>/SKILL.md`.
+If your agent does not support skills, read the file `.agents/skills/<skill>/SKILL.md`.
 The rules in this file also apply.
+The skills are only in `.agents/skills/`.
+Claude Code reads `.claude/skills`, which is a local link to that folder.
+Run `uv run python tools/link_skills.py` once in each clone to make the link.
+Do not add a skill to `.claude/skills`.
 <!-- /kit -->
 
 | Skill | Use it to |
 |---|---|
-| [`commit-files`](.claude/skills/commit-files/SKILL.md) | Make a commit, or add a recording, a camera frame, an image or another large file |
-| [`change-decision-log`](.claude/skills/change-decision-log/SKILL.md) | Add a decision entry, change a status, absorb or supersede an entry, or move a row of a log |
-| [`kit-or-local`](.claude/skills/kit-or-local/SKILL.md) | Change a text of the kit or of the certify contract, or decide whether a rule stays local or goes to the kit as a request |
-| [`lanes-and-worktrees`](.claude/skills/lanes-and-worktrees/SKILL.md) | Give work to lanes or sub-agents, review or merge it, or make or remove a worktree |
+| [`commit-files`](.agents/skills/commit-files/SKILL.md) | Make a commit, or add a recording, a camera frame, an image or another large file |
+| [`change-decision-log`](.agents/skills/change-decision-log/SKILL.md) | Add a decision entry, change a status, absorb or supersede an entry, or move a row of a log |
+| [`kit-or-local`](.agents/skills/kit-or-local/SKILL.md) | Change a text of the kit or of the certify contract, or decide whether a rule stays local or goes to the kit as a request |
+| [`lanes-and-worktrees`](.agents/skills/lanes-and-worktrees/SKILL.md) | Give work to lanes or sub-agents, review or merge it, or make or remove a worktree |
 | [`add-change-note`](.agents/skills/add-change-note/SKILL.md) | Write the change note of a change that a user can see |
 | [`release-version`](.agents/skills/release-version/SKILL.md) | Find the next version, release it, or fix a failed version check |
 | {{SKILL_NAME}} | {{WHEN_TO_USE_IT}} |
@@ -47,7 +51,7 @@ The rules in this file also apply.
 
 Run `{{INSTALL_COMMAND, for example uv sync}}`.
 Then run `uv run pre-commit install` once in the clone ([section 8](#8-private-data)).
-It installs the pre-commit hooks, the commit-msg hook and the pre-push hook.
+It installs the pre-commit hooks, the commit-msg hook, the pre-push hook and the hooks that run after a checkout and a merge.
 Run it again in each clone after `.pre-commit-config.yaml` changes.
 Use `uv run` for project commands.
 Do not depend on an activated virtual environment.
@@ -108,7 +112,7 @@ Sections 5.5 and 5.6 of `report-format.md` of the {{CERTIFY_REPO}} repository te
 when a check can exist, and its level.
 Mark the fact "not verified" until a report gives its result.
 The one exception is a CI runner with no device. It can still run the checks that need no device.
-Load the skill [`verify-on-other-systems`](.claude/skills/verify-on-other-systems/SKILL.md) for
+Load the skill [`verify-on-other-systems`](.agents/skills/verify-on-other-systems/SKILL.md) for
 this work.
 <!-- /kit -->
 
@@ -141,7 +145,7 @@ A script does not change after its entry is decided. When a step starts to run i
 `tools/`, or to the product package when it imports the product, and add a test.
 The [Rules](decisions/README.md#rules) of the index give the rules for reading a log.
 Before you add or change an entry, a status or a row of a table, load the skill
-[`change-decision-log`](.claude/skills/change-decision-log/SKILL.md). It gives the allowed edits, the status changes and
+[`change-decision-log`](.agents/skills/change-decision-log/SKILL.md). It gives the allowed edits, the status changes and
 the other rules for a change that no tool checks. `tools/check_decision_log.py` checks the tables, the IDs and the
 limits.
 Add one entry for each new decision or measurement.
@@ -154,7 +158,7 @@ user. In a reply or a plan, the path is relative to the repository root or to th
 A commit message cannot hold a working link. In the commit body, write `ADR-<ID>` with no link.
 Cite an entry of another repository with the repository name and `ADR-<ID>`. Also link it with a
 full-SHA permalink when the entry is on the default branch of that repository
-(see the [Rules](.claude/skills/change-decision-log/SKILL.md#rules)).
+(see the [Rules](.agents/skills/change-decision-log/SKILL.md#rules)).
 <!-- /kit -->
 
 <!-- kit:sources -->
@@ -254,7 +258,7 @@ Do not write these in a tracked file, a commit message or a PR body:
 Do not commit a camera recording (video or audio) or a camera frame (a still image or a raw frame
 from a camera). These files are large, and they can contain private information. The one exception
 is a golden reference file: its path starts with an item of `golden_paths` in the table
-`[check_camera_media]` of `kit.toml`. Load the [`commit-files`](.claude/skills/commit-files/SKILL.md)
+`[check_camera_media]` of `kit.toml`. Load the [`commit-files`](.agents/skills/commit-files/SKILL.md)
 skill before each commit.
 
 - A screenshot that shows a camera image is a camera frame. A chart, a diagram or a UI screenshot

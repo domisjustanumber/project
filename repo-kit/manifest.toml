@@ -31,6 +31,9 @@ path = "tools/check_camera_media.py"
 path = "tools/check_line_ends.py"
 
 [[file]]
+path = "tools/link_skills.py"
+
+[[file]]
 path = "tools/tests/conftest.py"
 
 [[file]]
@@ -55,13 +58,16 @@ path = "tools/tests/test_camera_media.py"
 path = "tools/tests/test_line_ends.py"
 
 [[file]]
+path = "tools/tests/test_link_skills.py"
+
+[[file]]
 path = "tools/tests/test_tools_import_no_product.py"
 
 [[file]]
 path = "decisions/template.md"
 
 [[file]]
-path = ".claude/skills/commit-files/SKILL.md"
+path = ".agents/skills/commit-files/SKILL.md"
 
 [[file]]
 path = ".github/workflows/doc-checks.yml"
@@ -122,11 +128,11 @@ path = "decisions/historical.md"
 name = "historical-intro"
 
 [[block]]
-path = ".claude/skills/change-decision-log/SKILL.md"
+path = ".agents/skills/change-decision-log/SKILL.md"
 name = "log-change-steps"
 
 [[block]]
-path = ".claude/skills/change-decision-log/SKILL.md"
+path = ".agents/skills/change-decision-log/SKILL.md"
 name = "log-change-rules"
 
 [[block]]
@@ -165,13 +171,13 @@ path = "tools/check_other_systems.py"
 path = "tools/tests/test_other_systems.py"
 
 [[file]]
-path = ".claude/skills/verify-on-other-systems/SKILL.md"
+path = ".agents/skills/verify-on-other-systems/SKILL.md"
 
 [[file]]
-path = ".claude/skills/kit-or-local/SKILL.md"
+path = ".agents/skills/kit-or-local/SKILL.md"
 
 [[file]]
-path = ".claude/skills/lanes-and-worktrees/SKILL.md"
+path = ".agents/skills/lanes-and-worktrees/SKILL.md"
 
 [[block]]
 path = "AGENTS.md"

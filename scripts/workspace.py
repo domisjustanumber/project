@@ -144,6 +144,8 @@ class Workspace:
                 failures += 1
                 if repo == self.core:
                     break
+        if not dry_run:
+            failures += link_skills(self.root)
         print("Setup preserves existing branches, files, and environments. Run status to review alignment.")
         return int(failures > 0)
 
@@ -575,6 +577,14 @@ class Workspace:
                 print(f"ERROR {repo['name']}: {exc}", file=sys.stderr)
                 failures += 1
         return int(failures > 0)
+
+
+def link_skills(root: Path) -> int:
+    """Make .claude/skills a link to .agents/skills, so that Claude Code finds the workspace skills."""
+    tool = root / "repo-kit" / "root" / "tools" / "link_skills.py"
+    if not tool.is_file():
+        return 0
+    return int(subprocess.call([sys.executable, str(tool), str(root)]) != 0)
 
 
 def organize(root: Path, dry_run: bool = False) -> int:

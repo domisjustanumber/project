@@ -14,8 +14,8 @@
 2. **Instruction files.** The root [`AGENTS.md`](../../AGENTS.md) and the `AGENTS.md` of each module
    are the only instruction files for coding agents. Each `CLAUDE.md` only imports the `AGENTS.md`
    in its folder: its full content is `@AGENTS.md`. Do not put instructions in a `CLAUDE.md`. Agent
-   procedures are skills in `.claude/skills/`. Git tracks that folder and ignores the rest of
-   `.claude/`. The `AGENTS.md` of a module with a log links to that log.
+   procedures are skills in `.agents/skills/`. Git tracks that folder. `.claude/skills` is a local
+   link to it for Claude Code, and git ignores all of `.claude/`. The `AGENTS.md` of a module with a log links to that log.
 3. **`plans/`.** `plans/` is a local working folder. Git ignores it. Do not commit it. A tracked file
    does not link to `plans/` and does not cite its sections, item numbers or local PR labels.
 4. **Log rules.** The [Rules](../README.md#rules) of the index give the allowed edits, absorption,
@@ -28,7 +28,7 @@
    terms to block. A camera recording or a camera frame is not committed, except a golden reference
    file. `tools/check_camera_media.py` checks the files of each commit.
 6. **Links.** `tools/check_links.py` checks the relative links and their anchors. A GitHub link in
-   `AGENTS.md`, `notes/`, `decisions/` or `.claude/skills/` must pin a full SHA.
+   `AGENTS.md`, `notes/`, `decisions/` or `.agents/skills/` must pin a full SHA.
 
 ## Reason
 
