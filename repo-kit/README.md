@@ -717,8 +717,9 @@ it when they choose.
   in one atomic push. bumpver does not commit, tag or push.
 - **A tag does not move.** A defect in a release gets a new version.
 - **Spec versions.** A file format has a spec version in SemVer that skellyspecs owns. A release of
-  a repo does not change it. When the format changes, the spec takes the version of the first app
-  release that writes it.
+  a repo does not change it. When the format changes, skellyspecs steps the spec version by its own
+  SemVer rules. Its `formats.toml` records the first app release that wrote each version
+  ([ADR-3N10](decisions/entries/3N10-skellyspecs-steps-each-spec-version.md)).
 
 ### Adopt the process in a repo
 
