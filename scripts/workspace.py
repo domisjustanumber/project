@@ -144,6 +144,8 @@ class Workspace:
                 failures += 1
                 if repo == self.core:
                     break
+        if not dry_run:
+            failures += link_skills(self.root)
         print("Setup preserves existing branches, files, and environments. Run status to review alignment.")
         return int(failures > 0)
 
@@ -577,6 +579,14 @@ class Workspace:
         return int(failures > 0)
 
 
+def link_skills(root: Path) -> int:
+    """Make .claude/skills a link to .agents/skills, so that Claude Code finds the workspace skills."""
+    tool = root / "repo-kit" / "root" / "tools" / "link_skills.py"
+    if not tool.is_file():
+        return 0
+    return int(subprocess.call([sys.executable, str(tool), str(root)]) != 0)
+
+
 def organize(root: Path, dry_run: bool = False) -> int:
     """Move legacy checkouts into manifest paths; retain history and local files."""
     workspace = Workspace(root)
@@ -603,6 +613,7 @@ def organize(root: Path, dry_run: bool = False) -> int:
         moves.append((repo["name"], old, new))
     for name, old, new in moves:
         print(f"{'PLAN' if dry_run else 'MOVE'} {name}: {old.relative_to(workspace.root)} -> {new.relative_to(workspace.root)}", flush=True)
+        print(f"  agent history: python repo-kit/root/tools/move_agent_history.py \"{old.resolve()}\" \"{new.resolve()}\"", flush=True)
         if not dry_run:
             new.parent.mkdir(parents=True, exist_ok=True)
             old.rename(new)

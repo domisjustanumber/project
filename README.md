@@ -82,6 +82,13 @@ local files. It preflights all moves, rejects conflicting destinations and linke
 worktrees, and can be rerun after partial completion. Stop application processes
 first and update editor paths afterward. Legacy paths remain ignored as well.
 
+Claude Code and Codex find the chat history of a folder by its absolute path. For each
+move, organize prints the command that points the history at the new path. Run it once
+to see what it changes, then again with `--write`; it makes a backup first. Close the
+agents before you write. To move an old worktree into `worktrees/`, run
+`git worktree move <old> worktrees/<repo>-<subject>` in its repository, then the same
+history command with the old and the new path.
+
 Moved Python environments may contain launchers with absolute paths. The move
 preserves them, but they may require recreation; ordinary uv sync alone does not
 guarantee those paths are repaired.
@@ -106,6 +113,7 @@ Run from the workspace root or use `poe -C /path/to/project <command>`.
 | `poe align` | Fetch, align and pull core dependencies, then refresh Python environments |
 | `poe align --force` | Same, discarding tracked dependency edits |
 | `poe test-tools` | Run tooling tests using disposable Git repositories and mocked uv installs |
+| `poe check-references` | Check the citation markers and `references.bib` of the workspace with the kit checker |
 | `poe test-reference` | Run fresh FreeMoCap posthoc processing and prepared-data consumer tests |
 | `poe test-reference-consumers` | Run only consumers, reusing prepared results |
 | `poe test-reference-fresh` | Run only fresh calibration and mocap in isolated scratch space |

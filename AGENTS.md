@@ -84,5 +84,6 @@ Trace the actual code, tests, and contracts end-to-end before proposing changes.
 
 ## Skills and continuity
 
-- Workspace skills live exclusively in `.agents/skills/`: `linear-checklist-task`, `multi-workstream-integration`, and `context-continuity`.
+- Workspace skills live exclusively in `.agents/skills/`: `linear-checklist-task`, `multi-workstream-integration`, and `context-continuity`. Claude Code reads them through `.claude/skills`, an untracked link that `poe setup` makes; never put a skill there.
+- Before you add or change a skill, an `AGENTS.md` or a `CLAUDE.md`, load [writing-for-agents](repo-kit/root/.agents/skills/writing-for-agents/SKILL.md) and review the change against it. It is imported unchanged from mattpocock/skills through the kit; never edit it (see [repo-kit/README.md](repo-kit/README.md#imported-skills)).
 - For substantial multi-window work, follow [context-continuity](.agents/skills/context-continuity/SKILL.md) (checkpoints in ignored `.test-artifacts/continuity/<task-id>.md`) and use [agent-guidance/freemocap-recovery.md](agent-guidance/freemocap-recovery.md) to locate canonical domain contracts (`ontology.md`, `conventions.md`, `tensor-contract.md`, `RECORDING_CONTRACT.md`).

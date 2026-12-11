@@ -1,0 +1,9 @@
+# The release settings of the kit for root/tools/release.py (README.md, "Versions of the kit").
+# Run the tool from the root of this repository with --root repo-kit --config release.toml.
+[versioning]
+tag_prefix = "kit-v"
+release_branches = ["main"]
+code_paths = ["root/", "manifest.toml"]
+# Releases at least 14 days old, the same as the uv of the doc checks.
+bumpver = ["uvx", "--from", "bumpver==2026.1132", "bumpver"]
+towncrier = ["uvx", "--from", "towncrier==26.9.0", "towncrier"]

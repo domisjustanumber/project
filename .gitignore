@@ -13,6 +13,8 @@
 /utils/skellydocs/
 
 /.codex/
+# Claude Code reads .claude/skills, a local link to .agents/skills that poe setup makes.
+/.claude/skills
 /.venv/
 /.test-artifacts/
 __pycache__/
