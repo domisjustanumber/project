@@ -60,6 +60,7 @@ result.
 - **The setting for the upstream-skills workflow.** Turn on "Allow GitHub Actions to create and
   approve pull requests" in the repository settings of freemocap/project, and of each fork that runs
   the workflow, when the kit reaches the default branch. Until then the workflow cannot open its PR
-  ([ADR-T8VP](entries/T8VP-writing-for-agents-is-an-imported-kit-skill.md)).
+  ([ADR-T8VP](entries/T8VP-writing-for-agents-is-an-imported-kit-skill.md)). The steps are in
+  [Turn on the workflow](../README.md#turn-on-the-workflow).
 
 ## Requests

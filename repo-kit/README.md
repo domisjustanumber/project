@@ -675,6 +675,24 @@ SHA-256 of each file. `LICENSE` is the licence of the source.
 - The STE rule does not apply to an imported skill. STE gives the words of the other texts, and
   `writing-for-agents` gives their structure.
 
+#### Turn on the workflow
+
+The workflow does not run until you do these steps. Do them in the repository that holds the
+workflow (freemocap/project, or a fork of it).
+
+1. Merge the workflow to the default branch. GitHub runs a scheduled workflow only from the default
+   branch.
+2. On a fork, open the **Actions** tab and enable the workflows. GitHub turns off Actions on a new
+   fork.
+3. Open **Settings > Actions > General**. Under **Workflow permissions**, select **Allow GitHub
+   Actions to create and approve pull requests**, then select **Save**. Without this setting, the
+   workflow cannot open its PR.
+4. Open **Actions > Upstream skills** and select **Run workflow** to do a test. When the source has
+   no new release, the log shows `writing-for-agents: same v1.3.2` and the workflow opens no PR.
+
+GitHub stops a scheduled workflow after 60 days with no activity in the repository. To start it
+again, open **Actions > Upstream skills** and select **Enable workflow**.
+
 ## Versions and releases
 
 Each repo that ships code uses the same SemVer process ([ADR-8VYF](decisions/entries/8VYF-semver-versions-change-notes-and-pinned-releases.md)).

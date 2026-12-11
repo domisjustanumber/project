@@ -4,7 +4,8 @@ name: Upstream skills
 # (repo-kit/README.md, "Imported skills"). When the files of a skill changed, run the kit checks and
 # open one PR for that skill. A PR that the GITHUB_TOKEN opens starts no other workflow, so this job
 # runs the checks itself. The repository setting "Allow GitHub Actions to create and approve pull
-# requests" must be on.
+# requests" must be on. The steps to turn on the workflow are in repo-kit/README.md, "Turn on the
+# workflow".
 
 on:
   schedule:
