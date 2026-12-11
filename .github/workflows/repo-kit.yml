@@ -1,4 +1,4 @@
-name: Agents and ADR kit
+name: Repo kit
 
 on:
   push:
@@ -19,11 +19,11 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13.18"
-      - run: python -m unittest discover -s tests -p "test_*kit*.py" -v
+      - run: python -m unittest discover -s repo-kit/tests -p "test_*.py" -v
       # No camera recording or camera frame in this repository. Only golden reference files pass.
-      - run: python agents-and-adr-process/bootstrap/tools/check_camera_media.py --all
+      - run: python repo-kit/root/tools/check_camera_media.py --all
       # Each text file of this repository has LF line ends in the index.
-      - run: python agents-and-adr-process/bootstrap/tools/check_line_ends.py
+      - run: python repo-kit/root/tools/check_line_ends.py
       # A kit release tag kit-v<version> must be the version in manifest.toml and bumpver.toml (ADR-8VYF of the kit log).
       - if: startsWith(github.ref, 'refs/tags/kit-v')
-        run: python agents-and-adr-process/bootstrap/tools/release.py --root agents-and-adr-process --config release.toml check --tag "$GITHUB_REF_NAME"
+        run: python repo-kit/root/tools/release.py --root repo-kit --config release.toml check --tag "$GITHUB_REF_NAME"

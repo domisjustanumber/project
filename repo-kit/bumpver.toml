@@ -1,4 +1,4 @@
-# The version of the kit (README.md, "Versions of the kit"). `bootstrap/tools/release.py bump` runs
+# The version of the kit (README.md, "Versions of the kit"). `root/tools/release.py bump` runs
 # bumpver with this file. Do not edit a version by hand.
 [bumpver]
 current_version = "1.0.0-alpha.0"

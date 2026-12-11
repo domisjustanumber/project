@@ -31,7 +31,7 @@ stays local and which change goes to the kit as a request.
    If it lists two or more branches, ask the user. `pull` and `propose` use the HEAD of the
    checkout, so the checkout must be on the kit branch. Read the log from the commit to the head of
    the kit branch, the open branches and the `## Requests` list of
-   `agents-and-adr-process/decisions/open-work.md`.
+   `repo-kit/decisions/open-work.md`.
    - The kit already fixed the fault: run `pull`, delete the local workaround and propose nothing.
    - A kit rule did not prevent the fault: request a reword of that rule, with the evidence of the
      fault. Do not add a local rule next to it.
@@ -75,7 +75,7 @@ stays local and which change goes to the kit as a request.
      for example with `git -C <kit> checkout -- <file>` when the file holds no other change. Then run
      `propose` again. Else it refuses with "has an uncommitted change of this unit".
    - In the same kit change, write the request line under `## Requests` in
-     `agents-and-adr-process/decisions/open-work.md`. If the heading is not there, add it.
+     `repo-kit/decisions/open-work.md`. If the heading is not there, add it.
    - The request line gives the fault with a path, a commit or a test output of this repository, the
      proposed text, the kind and the size, what this repository does until the kit answers, and
      "not assessed for other repositories". For a long text, it names the unit and the section, and

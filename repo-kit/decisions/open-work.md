@@ -15,7 +15,7 @@ result.
 - **The module templates.** `module/` is not in `manifest.toml`. A repo copies it one time
   ([ADR-B1QZ](entries/B1QZ-two-way-kit-sync.md)).
 - **The kit tests in CI.** The workflow of this repo runs the unittest tests in `tests/`. It does not
-  run the pytest tests of `bootstrap/tools/tests/`. One of them, the `.gitignore` test of
+  run the pytest tests of `root/tools/tests/`. One of them, the `.gitignore` test of
   `test_private_data.py`, cannot pass in the kit folder, because the kit is not a repo.
 - **kit_sync when a repo takes a unit that it skipped (freemocap, kit 39fac7a).** `pull --replace` of
   one such unit is refused while another skipped unit differs, and shows only the diff of that other

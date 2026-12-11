@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-KIT_ROOT = Path(__file__).resolve().parents[1] / "agents-and-adr-process" / "bootstrap"
+KIT_ROOT = Path(__file__).resolve().parents[2] / "repo-kit" / "root"
 MODULE_ROOT = KIT_ROOT.parent / "module"
 RESEARCH_ROOT = KIT_ROOT.parent / "research"
 # The kit tools import tools/kit_config.py. Each tool gives it its own root, so one copy serves all.
@@ -36,7 +36,7 @@ class KitTests(unittest.TestCase):
         self.assertEqual(cdl.check(KIT_ROOT), [])
 
     def test_the_log_of_the_kit_itself_passes_the_kit_checks(self):
-        """agents-and-adr-process/decisions/ holds the decisions of the kit (ADR-KAX0 of that log)."""
+        """repo-kit/decisions/ holds the decisions of the kit (ADR-KAX0 of that log)."""
         cdl = load(KIT_ROOT / "tools" / "check_decision_log.py", "kit_check_decision_log_own")
         links = load(KIT_ROOT / "tools" / "check_links.py", "kit_check_links_own")
         self.assertEqual(cdl.check(KIT_ROOT.parent), [])

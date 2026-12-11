@@ -1,5 +1,5 @@
 # The change notes and the changelog of the kit (README.md, "Versions of the kit"). The same text as
-# bootstrap/towncrier.toml: a test compares them.
+# root/towncrier.toml: a test compares them.
 [tool.towncrier]
 directory = "changes"
 filename = "CHANGELOG.md"

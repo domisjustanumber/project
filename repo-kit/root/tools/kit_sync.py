@@ -10,7 +10,8 @@ Usage::
     python tools/kit_sync.py propose --new UNIT    # add a new unit to the kit
     python tools/kit_sync.py propose --fill NAME --literal NAME   # how to read a value in a changed line
 
-The kit is the folder ``agents-and-adr-process/`` of the freemocap/project repository. Its file
+The kit is the folder ``repo-kit/`` of the freemocap/project repository. Before kit-v1.0.0 its name was
+``agents-and-adr-process/``, with ``bootstrap/`` for ``root/``; the tool reads a commit with either layout. Its file
 ``manifest.toml`` lists the kit text. Each item is a unit:
 
 - A file unit (``[[file]]``) is a kit-owned file. Its ID is its path.
@@ -19,7 +20,7 @@ The kit is the folder ``agents-and-adr-process/`` of the freemocap/project repos
   Its ID is ``<path>#<name>``. The marker lines stay in the file. Blocks do not nest.
 - All other text is repo-owned. The tool does not change it.
 
-The kit text of a unit is in ``bootstrap/<path>`` of the kit, or in the path that the item gives
+The kit text of a unit is in ``root/<path>`` of the kit, or in the path that the item gives
 with ``kit = "..."``. A placeholder in a unit is a name in upper case between two pairs of braces.
 The table ``[values]`` of ``kit.toml`` gives the value of each name. A value is one line of text.
 
@@ -77,7 +78,9 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
-KIT_FOLDER = "agents-and-adr-process"
+KIT_FOLDER = "repo-kit"
+# The folder and the text folder of the kit before kit-v1.0.0. The tool reads both layouts.
+LAYOUTS = ((KIT_FOLDER, "root"), ("agents-and-adr-process", "bootstrap"))
 MANIFEST = "manifest.toml"
 CONFIG = "kit.toml"
 STATE_HEADER = "# The table [kit] is written by tools/kit_sync.py pull and propose. Do not edit it."
@@ -341,11 +344,33 @@ class Unfill:
 # The kit checkout.
 
 
+def layout(kit: Path, commit: str) -> tuple[str, str]:
+    """The kit folder and its text folder at a commit: the folder that holds manifest.toml."""
+    for folder, texts in LAYOUTS:
+        out = subprocess.run(  # noqa: S603
+            [GIT, "-C", str(kit), "cat-file", "-e", f"{commit}:{folder}/{MANIFEST}"], capture_output=True, check=False
+        )
+        if out.returncode == 0:
+            return folder, texts
+    return LAYOUTS[0]
+
+
+def disk_layout(kit: Path) -> tuple[str, str] | None:
+    """The kit folder and its text folder in a working tree, or None when it has no kit."""
+    return next(((f, t) for f, t in LAYOUTS if (kit / f / MANIFEST).is_file()), None)
+
+
 def git_show(kit: Path, commit: str, path: str) -> str | None:
+    """A file of the kit folder at a commit. ``path`` is relative to the kit folder."""
     out = subprocess.run(  # noqa: S603
-        [GIT, "-C", str(kit), "show", f"{commit}:{KIT_FOLDER}/{path}"], capture_output=True, check=False
+        [GIT, "-C", str(kit), "show", f"{commit}:{layout(kit, commit)[0]}/{path}"], capture_output=True, check=False
     )
     return out.stdout.decode("utf-8") if out.returncode == 0 else None
+
+
+def manifest_at(kit: Path, commit: str) -> list[Unit]:
+    """The units of the kit manifest at a commit, with the text folder of that commit."""
+    return parse_manifest(git_show(kit, commit, MANIFEST), commit[:12], layout(kit, commit)[1])
 
 
 def resolve(kit: Path, commit: str) -> str:
@@ -368,10 +393,10 @@ def find_kit(root: Path, config: dict, given: str | None) -> Path | None:
         path = root.resolve().parents[1]
     else:
         path = (root / ".." / "project").resolve()
-    return path if (path / KIT_FOLDER / MANIFEST).is_file() else None
+    return path if disk_layout(path) else None
 
 
-def parse_manifest(text: str | None, where: str) -> list[Unit]:
+def parse_manifest(text: str | None, where: str, texts: str = "root") -> list[Unit]:
     if text is None:
         raise KitError(f"{where}: no {KIT_FOLDER}/{MANIFEST}")
     data = tomllib.loads(text)
@@ -382,7 +407,11 @@ def parse_manifest(text: str | None, where: str) -> list[Unit]:
             name = row.get("name", "") if kind == "block" else ""
             if kind == "block" and not re.fullmatch(r"[a-z0-9-]+", name):
                 raise KitError(f"{where}: block {path}: the name is lower case, digits and -")
-            units.append(Unit(path, row.get("kit", f"bootstrap/{path}"), name))
+            kit_path = row.get("kit", f"{texts}/{path}")
+            # A manifest before kit-v1.0.0 can give a kit path under bootstrap/.
+            if texts == "root" and kit_path.startswith("bootstrap/"):
+                kit_path = "root/" + kit_path.removeprefix("bootstrap/")
+            units.append(Unit(path, kit_path, name))
     seen = [u.id for u in units]
     twice = sorted({i for i in seen if seen.count(i) > 1})
     if twice:
@@ -441,7 +470,7 @@ def write_state(root: Path, commit: str, hashes: dict[str, str], pending: dict[s
 
 def unit_from_id(uid: str) -> Unit:
     path, _, block = uid.partition("#")
-    return Unit(path, f"bootstrap/{path}", block)
+    return Unit(path, f"root/{path}", block)
 
 
 def diff(old: str, new: str, old_name: str, new_name: str) -> str:
@@ -501,8 +530,8 @@ def newer_kit_note(root: Path, kit: Path) -> str | None:
     head = resolve(kit, "HEAD")
     if head == commit:
         return None
-    old = {u.id: u for u in parse_manifest(git_show(kit, commit, MANIFEST), commit[:12])}
-    units = chosen(parse_manifest(git_show(kit, head, MANIFEST), head[:12]), config)
+    old = {u.id: u for u in manifest_at(kit, commit)}
+    units = chosen(manifest_at(kit, head), config)
     changed = [u.id for u in units if u.id not in old or kit_unit(kit, head, u) != kit_unit(kit, commit, old[u.id])]
     if not changed:
         return None
@@ -513,14 +542,14 @@ def pull(root: Path, kit: Path, target: str = "HEAD", replace: frozenset[str] = 
     """Take the kit at `target`. Return the notes. Raise KitError for a refusal; then nothing changes."""
     config = load_config(root)
     if config is None:
-        raise KitError(f"no {CONFIG}; copy bootstrap/{CONFIG} of the kit and fill in [values] first")
+        raise KitError(f"no {CONFIG}; copy root/{CONFIG} of the kit and fill in [values] first")
     values = check_values(config.get("values", {}))
     state = config.get("kit", {})
     pin = state.get("commit")
     hashes, pending = dict(state.get("hashes", {})), dict(state.get("pending", {}))
     commit = resolve(kit, target)
-    units = chosen(parse_manifest(git_show(kit, commit, MANIFEST), commit[:12]), config)
-    old = {u.id: u for u in parse_manifest(git_show(kit, pin, MANIFEST), pin[:12])} if pin else {}
+    units = chosen(manifest_at(kit, commit), config)
+    old = {u.id: u for u in manifest_at(kit, pin)} if pin else {}
     unknown = sorted(replace - {u.id for u in units})
     if unknown:
         raise KitError(f"--replace names no unit of the kit: {', '.join(unknown)}")
@@ -602,10 +631,11 @@ def propose(
     state = config["kit"]
     pin, hashes, pending = state["commit"], state.get("hashes", {}), dict(state.get("pending", {}))
     head = resolve(kit, "HEAD")
-    pinned = {u.id: u for u in parse_manifest(git_show(kit, pin, MANIFEST), pin[:12])}
-    at_head = {u.id: u for u in parse_manifest(git_show(kit, head, MANIFEST), head[:12])}
-    manifest_path = kit / KIT_FOLDER / MANIFEST
-    work = {u.id: u for u in parse_manifest(read_file(manifest_path), "kit working tree")}
+    pinned = {u.id: u for u in manifest_at(kit, pin)}
+    at_head = {u.id: u for u in manifest_at(kit, head)}
+    folder, texts = disk_layout(kit) or LAYOUTS[0]
+    manifest_path = kit / folder / MANIFEST
+    work = {u.id: u for u in parse_manifest(read_file(manifest_path), "kit working tree", texts)}
     unfill = Unfill(values, fill_names, literal_names)
     new_units = [work.get(uid) or unit_from_id(uid) for uid in new or []]
     for unit in new_units:
@@ -649,7 +679,7 @@ def propose(
             )
             continue
         notes += found
-        target = kit / KIT_FOLDER / unit.kit
+        target = kit / folder / unit.kit
         current = writes.get(target, read_file(target))
         now = unit_text(current, unit, unit.kit)
         if now is None and (unit.block or not is_new):
@@ -657,7 +687,7 @@ def propose(
             continue
         if now is not None and now not in (base, text):
             refusals.append(
-                f"{unit.id}: {KIT_FOLDER}/{unit.kit} in the kit working tree has an uncommitted change of this unit,"
+                f"{unit.id}: {folder}/{unit.kit} in the kit working tree has an uncommitted change of this unit,"
                 " from an earlier propose of this or another repo. propose does not write over it. If the change is"
                 " your own earlier propose, put the unit in the kit file back to its committed text, and keep the"
                 " other units of that file, then propose again. If it is from another repo, wait until the kit"
@@ -667,7 +697,7 @@ def propose(
         writes[target] = put_unit(current, unit, text, unit.kit)
         if not is_new:
             pending[unit.id] = digest(local)
-        notes.append(f"{unit.id}: wrote the local change into {KIT_FOLDER}/{unit.kit}")
+        notes.append(f"{unit.id}: wrote the local change into {folder}/{unit.kit}")
     if refusals:
         raise KitError("\n\n".join(refusals) + "\n\nkit: propose refused; nothing changed")
     for path, text in writes.items():

@@ -1,7 +1,7 @@
 """The two-way kit sync: pull, propose and the kit manifest (tools/kit_sync.py of the kit).
 
 Each test makes a kit checkout from this working tree in a temporary git repository, and a repository
-made from the kit as step 2 and step 3 of agents-and-adr-process/README.md say.
+made from the kit as step 2 and step 3 of repo-kit/README.md say.
 """
 import importlib.util
 import os
@@ -15,9 +15,9 @@ import tomllib
 import unittest
 from unittest.mock import patch
 
-PROJECT = Path(__file__).resolve().parents[1]
-KIT = PROJECT / "agents-and-adr-process"
-BOOTSTRAP = KIT / "bootstrap"
+PROJECT = Path(__file__).resolve().parents[2]
+KIT = PROJECT / "repo-kit"
+BOOTSTRAP = KIT / "root"
 # The kit tools import tools/kit_config.py. Each tool gives it its own root, so one copy serves all.
 sys.path.insert(0, str(BOOTSTRAP / "tools"))
 VALUES = {
@@ -45,6 +45,10 @@ def load(path, name):
 
 
 ks = load(BOOTSTRAP / "tools" / "kit_sync.py", "kit_sync_under_test")
+
+
+def head_of(cwd):
+    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
 
 
 def git(cwd, *args):
@@ -98,7 +102,7 @@ class KitSyncTests(unittest.TestCase):
         """Step 2 (copy) and step 3 (kit.toml, then the first pull) of the guide."""
         if self.repo.exists():
             shutil.rmtree(self.repo)
-        shutil.copytree(self.kit_file("bootstrap"), self.repo, ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(self.kit_file("root"), self.repo, ignore=shutil.ignore_patterns("__pycache__"))
         additions = self.repo / "gitignore-additions.txt"
         (self.repo / ".gitignore").write_text("node_modules/\n" + additions.read_text(encoding="utf-8"), encoding="utf-8")
         additions.unlink()
@@ -152,7 +156,7 @@ class KitSyncTests(unittest.TestCase):
         """Each repository uses LF line ends on each system. A CRLF working file that pull writes gets LF."""
         agents = self.repo / "AGENTS.md"
         agents.write_bytes(agents.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
-        self.edit(self.kit_file("bootstrap/AGENTS.md"), "Use short sentences.", "Use short sentences. Use short words.")
+        self.edit(self.kit_file("root/AGENTS.md"), "Use short sentences.", "Use short sentences. Use short words.")
         self.commit_kit("change")
         self.pull()
         data = agents.read_bytes()
@@ -167,9 +171,32 @@ class KitSyncTests(unittest.TestCase):
         self.assertEqual(self.snapshot(), before)
         self.assertEqual(self.check_errors(), [])
 
+    def test_a_kit_commit_from_before_the_rename_reads_the_same(self):
+        """A kit commit with agents-and-adr-process/ and bootstrap/ gives the same units as one with repo-kit/ and root/."""
+        new_units = ks.manifest_at(self.kit, head_of(self.kit))
+        old = self.kit / "agents-and-adr-process"
+        (self.kit / ks.KIT_FOLDER).rename(old)
+        (old / "root").rename(old / "bootstrap")
+        manifest = old / "manifest.toml"
+        manifest.write_text(manifest.read_text(encoding="utf-8").replace('"root/', '"bootstrap/'), encoding="utf-8")
+        self.commit_kit("old layout")
+        head = head_of(self.kit)
+        self.assertEqual(ks.layout(self.kit, head), ("agents-and-adr-process", "bootstrap"))
+        old_units = ks.manifest_at(self.kit, head)
+        self.assertEqual([u.id for u in old_units], [u.id for u in new_units])
+        for unit in old_units:
+            self.assertTrue(unit.kit.startswith("bootstrap/"), unit.kit)
+            self.assertIsNotNone(ks.git_show(self.kit, head, unit.kit), unit.kit)
+        before = self.snapshot()
+        self.pull()
+        after = self.snapshot()
+        self.assertEqual({k: v for k, v in after.items() if k != "kit.toml"}, {k: v for k, v in before.items() if k != "kit.toml"})
+        self.assertEqual(ks.load_config(self.repo)["kit"]["commit"], head)
+        self.assertEqual(self.check_errors(), [])
+
     def test_pull_takes_a_kit_change_when_the_local_text_did_not_change(self):
-        self.edit(self.kit_file("bootstrap/AGENTS.md"), "Use short sentences.", "Use short sentences. Use short words.")
-        self.append(self.kit_file("bootstrap/tools/check_links.py"), "# A new line.\n")
+        self.edit(self.kit_file("root/AGENTS.md"), "Use short sentences.", "Use short sentences. Use short words.")
+        self.append(self.kit_file("root/tools/check_links.py"), "# A new line.\n")
         self.commit_kit("change")
         self.pull()
         self.assertIn("Use short words.", (self.repo / "AGENTS.md").read_text(encoding="utf-8"))
@@ -178,7 +205,7 @@ class KitSyncTests(unittest.TestCase):
 
     def test_a_new_kit_block_fills_the_two_marker_lines_that_the_repository_adds(self):
         """The refusal for a missing block says: add the two marker lines. The next pull fills them."""
-        self.append(self.kit_file("bootstrap/AGENTS.md"), "\n<!-- kit:example-new -->\nA new kit rule.\n<!-- /kit -->\n")
+        self.append(self.kit_file("root/AGENTS.md"), "\n<!-- kit:example-new -->\nA new kit rule.\n<!-- /kit -->\n")
         self.append(self.kit_file("manifest.toml"), '\n[[block]]\npath = "AGENTS.md"\nname = "example-new"\n')
         self.commit_kit("a new block")
         with self.assertRaisesRegex(ks.KitError, "add the two marker lines"):
@@ -194,7 +221,7 @@ class KitSyncTests(unittest.TestCase):
         self.assertEqual([e.split(":")[0] for e in self.check_errors()], ["AGENTS.md#decision-log"])
         notes = self.propose()
         self.assertTrue(any("AGENTS.md#decision-log: wrote" in n for n in notes), notes)
-        kit_text = self.kit_file("bootstrap/AGENTS.md").read_text(encoding="utf-8")
+        kit_text = self.kit_file("root/AGENTS.md").read_text(encoding="utf-8")
         self.assertIn(f"before you change {placeholder('AREAS')}, the docs or these instructions.", kit_text)
         self.assertNotIn(VALUES["AREAS"], kit_text)
         self.assertEqual(self.check_errors(), [], "a proposed change waits for the kit")
@@ -225,12 +252,12 @@ class KitSyncTests(unittest.TestCase):
             "Write the summary in the message text, not only in the tool description.\n"
             f"Name the branch {VALUES['DEFAULT_BRANCH_TEXT']} when the call pushes.\n",
         )
-        before = self.kit_file("bootstrap/AGENTS.md").read_bytes()
+        before = self.kit_file("root/AGENTS.md").read_bytes()
         with self.assertRaisesRegex(ks.KitError, "give --fill NAME or --literal NAME"):
             self.propose()
-        self.assertEqual(self.kit_file("bootstrap/AGENTS.md").read_bytes(), before)
+        self.assertEqual(self.kit_file("root/AGENTS.md").read_bytes(), before)
         self.propose(fill=["DEFAULT_BRANCH_TEXT"])
-        kit_text = self.kit_file("bootstrap/AGENTS.md").read_text(encoding="utf-8")
+        kit_text = self.kit_file("root/AGENTS.md").read_text(encoding="utf-8")
         self.assertIn(f"Name the branch {placeholder('DEFAULT_BRANCH_TEXT')} when the call pushes.", kit_text)
 
     def test_propose_keeps_a_placeholder_in_a_paragraph_that_is_wrapped_again(self):
@@ -244,7 +271,7 @@ class KitSyncTests(unittest.TestCase):
         )
         self.edit("AGENTS.md", old, new)
         self.propose()
-        kit_text = self.kit_file("bootstrap/AGENTS.md").read_text(encoding="utf-8")
+        kit_text = self.kit_file("root/AGENTS.md").read_text(encoding="utf-8")
         self.assertIn(f"first, before you change {placeholder('AREAS')} or these\ninstructions.", kit_text)
 
     def test_propose_refuses_a_citation_of_an_entry_of_the_repository(self):
@@ -257,7 +284,7 @@ class KitSyncTests(unittest.TestCase):
             self.propose()
 
     def test_pull_refuses_when_the_kit_and_the_local_text_both_changed(self):
-        self.edit(self.kit_file("bootstrap/AGENTS.md"), "Use short sentences.", "Use short sentences. Kit change.")
+        self.edit(self.kit_file("root/AGENTS.md"), "Use short sentences.", "Use short sentences. Kit change.")
         self.commit_kit("kit change")
         self.edit("AGENTS.md", "Use short sentences.", "Use short sentences. Local change.")
         before = self.snapshot()
@@ -269,16 +296,16 @@ class KitSyncTests(unittest.TestCase):
         self.assertEqual(self.check_errors(), [])
 
     def test_propose_refuses_when_the_kit_head_changed_the_unit(self):
-        self.edit(self.kit_file("bootstrap/AGENTS.md"), "Use short sentences.", "Use short sentences. Kit change.")
+        self.edit(self.kit_file("root/AGENTS.md"), "Use short sentences.", "Use short sentences. Kit change.")
         self.commit_kit("kit change")
         self.edit("AGENTS.md", "Use short sentences.", "Use short sentences. Local change.")
         with self.assertRaisesRegex(ks.KitError, "run pull first"):
             self.propose()
 
     def test_pull_refuses_a_differing_unit_with_no_hash_unless_replace(self):
-        self.append(self.kit_file("bootstrap/tools/check_links.py"), "# A new line.\n")
+        self.append(self.kit_file("root/tools/check_links.py"), "# A new line.\n")
         self.edit(self.kit_file("manifest.toml"), 'path = "tools/check_links.py"\n', 'path = "tools/check_links.py"\n\n[[file]]\npath = "tools/extra.py"\n')
-        (self.kit_file("bootstrap/tools/extra.py")).write_text("kit = 1\n", encoding="utf-8")
+        (self.kit_file("root/tools/extra.py")).write_text("kit = 1\n", encoding="utf-8")
         self.commit_kit("new unit")
         (self.repo / "tools/extra.py").write_text("mine = 1\n", encoding="utf-8")
         before = self.snapshot()
@@ -299,7 +326,7 @@ class KitSyncTests(unittest.TestCase):
         with self.assertRaisesRegex(ks.KitError, "add its two marker lines first"):
             self.propose(new=["AGENTS.md#example-rule"])
         self.edit(
-            self.kit_file("bootstrap/AGENTS.md"),
+            self.kit_file("root/AGENTS.md"),
             "Do not change code that your task does not need.\n",
             "Do not change code that your task does not need.\n\n<!-- kit:example-rule -->\n<!-- /kit -->\n",
         )
@@ -307,15 +334,15 @@ class KitSyncTests(unittest.TestCase):
         manifest = ks.parse_manifest(self.kit_file("manifest.toml").read_text(encoding="utf-8"), "m")
         self.assertIn("AGENTS.md#example-rule", [u.id for u in manifest])
         self.assertIn("tools/check_new.py", [u.id for u in manifest])
-        self.assertIn("<!-- kit:example-rule -->\nTest only here.\n<!-- /kit -->", self.kit_file("bootstrap/AGENTS.md").read_text(encoding="utf-8"))
-        self.assertEqual(self.kit_file("bootstrap/tools/check_new.py").read_text(encoding="utf-8"), "print('new')\n")
+        self.assertIn("<!-- kit:example-rule -->\nTest only here.\n<!-- /kit -->", self.kit_file("root/AGENTS.md").read_text(encoding="utf-8"))
+        self.assertEqual(self.kit_file("root/tools/check_new.py").read_text(encoding="utf-8"), "print('new')\n")
         self.commit_kit("new units")
         self.pull()
         self.assertIn("AGENTS.md#example-rule", ks.load_config(self.repo)["kit"]["hashes"])
         self.assertEqual(self.check_errors(), [])
 
     def test_a_pull_that_changes_kit_sync_runs_the_new_tool_once_more(self):
-        self.append(self.kit_file("bootstrap/tools/kit_sync.py"), "# A new version of the tool.\n")
+        self.append(self.kit_file("root/tools/kit_sync.py"), "# A new version of the tool.\n")
         self.commit_kit("new tool")
         run = subprocess.run(
             [sys.executable, str(self.repo / "tools" / "kit_sync.py"), "pull", "--kit", str(self.kit)],

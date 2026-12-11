@@ -2,7 +2,7 @@
 
 This guide is for a coding agent that creates a new repo, or adds agent instructions and a decision
 log to a repo that has none. It gives a procedure, the rules and their reasons, and a kit of files
-to copy. The kit is in [`bootstrap/`](bootstrap/). Its folders have the layout of the new repo, so
+to copy. The kit is in [`root/`](root/). Its folders have the layout of the new repo, so
 each file goes to the same relative path.
 
 The rules come from the skellytracker decision log: skellytracker ADR-2XW6 and the entries that it
@@ -15,26 +15,26 @@ its own log, [`decisions/`](decisions/README.md).
 
 | Kit file | Copy to | Action |
 |---|---|---|
-| [`AGENTS.md`](bootstrap/AGENTS.md) | `AGENTS.md` | Fill in each `{{...}}` outside the kit blocks. Keep the marker lines. |
-| [`CLAUDE.md`](bootstrap/CLAUDE.md) | `CLAUDE.md` | Copy. Its only content is `@AGENTS.md`. |
-| [`decisions/README.md`](bootstrap/decisions/README.md) | the same path | Fill in each `{{...}}` outside the kit blocks. Keep the marker lines. |
-| [`decisions/evidence.md`](bootstrap/decisions/evidence.md), [`decisions/historical.md`](bootstrap/decisions/historical.md), [`decisions/template.md`](bootstrap/decisions/template.md) | the same paths | Copy |
-| [`decisions/open-work.md`](bootstrap/decisions/open-work.md) | the same path | Replace the example item, or delete it |
-| [`decisions/entries/0001-…`](bootstrap/decisions/entries/0001-decision-log-agents-md-and-private-data.md) | the same path | Fill in the date |
-| [`kit.toml`](bootstrap/kit.toml) | `kit.toml` | Fill in `[values]` and the tables of the tools, for example the public contact address of the project in `allowed_emails` and the folders of the golden reference files in `golden_paths` |
+| [`AGENTS.md`](root/AGENTS.md) | `AGENTS.md` | Fill in each `{{...}}` outside the kit blocks. Keep the marker lines. |
+| [`CLAUDE.md`](root/CLAUDE.md) | `CLAUDE.md` | Copy. Its only content is `@AGENTS.md`. |
+| [`decisions/README.md`](root/decisions/README.md) | the same path | Fill in each `{{...}}` outside the kit blocks. Keep the marker lines. |
+| [`decisions/evidence.md`](root/decisions/evidence.md), [`decisions/historical.md`](root/decisions/historical.md), [`decisions/template.md`](root/decisions/template.md) | the same paths | Copy |
+| [`decisions/open-work.md`](root/decisions/open-work.md) | the same path | Replace the example item, or delete it |
+| [`decisions/entries/0001-…`](root/decisions/entries/0001-decision-log-agents-md-and-private-data.md) | the same path | Fill in the date |
+| [`kit.toml`](root/kit.toml) | `kit.toml` | Fill in `[values]` and the tables of the tools, for example the public contact address of the project in `allowed_emails` and the folders of the golden reference files in `golden_paths` |
 | `tools/check_decision_log.py`, `tools/check_links.py`, `tools/check_private_data.py`, `tools/check_ai_attribution.py`, `tools/check_camera_media.py`, `tools/check_line_ends.py`, `tools/check_other_systems.py`, `tools/check_references.py`, `tools/test_references.py`, `tools/kit_sync.py`, `tools/kit_config.py` | the same paths | Copy. The tools read the values of the repo from `kit.toml` with `kit_config.py`. |
 | `tools/tests/conftest.py` and the ten `test_*.py` files | the same paths | Copy |
-| [`certify-tree-rule.toml`](bootstrap/certify-tree-rule.toml), [`certify-tree-rule-cases.toml`](bootstrap/certify-tree-rule-cases.toml) | the same paths, in the repo root | For each repo whose code runs in a certify run: today skellytracker, skellycam, freemocap, skellyforge, skellysync, skellylogs, skellypings and the Blender add-on. The block `certify-tree-rule` is the shared part of the rule that tells which changed files make the tree of a certify report modified. The repo adds its own table `[repo]` below the block. The cases file holds the shared test cases of the rule. |
-| [`CITATIONS.md`](bootstrap/CITATIONS.md) | `CITATIONS.md` | Copy. It gives the form of a citation marker and of a bibliography entry ([Citations](#citations)). Add `references.bib` in the repo root with the first source. |
-| [`.claude/skills/commit-files/SKILL.md`](bootstrap/.claude/skills/commit-files/SKILL.md), [`.claude/skills/change-decision-log/SKILL.md`](bootstrap/.claude/skills/change-decision-log/SKILL.md), [`.claude/skills/verify-on-other-systems/SKILL.md`](bootstrap/.claude/skills/verify-on-other-systems/SKILL.md), [`.claude/skills/kit-or-local/SKILL.md`](bootstrap/.claude/skills/kit-or-local/SKILL.md), [`.claude/skills/lanes-and-worktrees/SKILL.md`](bootstrap/.claude/skills/lanes-and-worktrees/SKILL.md) | the same paths | Copy. The first `pull` fills in their placeholders from `kit.toml`. |
+| [`certify-tree-rule.toml`](root/certify-tree-rule.toml), [`certify-tree-rule-cases.toml`](root/certify-tree-rule-cases.toml) | the same paths, in the repo root | For each repo whose code runs in a certify run: today skellytracker, skellycam, freemocap, skellyforge, skellysync, skellylogs, skellypings and the Blender add-on. The block `certify-tree-rule` is the shared part of the rule that tells which changed files make the tree of a certify report modified. The repo adds its own table `[repo]` below the block. The cases file holds the shared test cases of the rule. |
+| [`CITATIONS.md`](root/CITATIONS.md) | `CITATIONS.md` | Copy. It gives the form of a citation marker and of a bibliography entry ([Citations](#citations)). Add `references.bib` in the repo root with the first source. |
+| [`.claude/skills/commit-files/SKILL.md`](root/.claude/skills/commit-files/SKILL.md), [`.claude/skills/change-decision-log/SKILL.md`](root/.claude/skills/change-decision-log/SKILL.md), [`.claude/skills/verify-on-other-systems/SKILL.md`](root/.claude/skills/verify-on-other-systems/SKILL.md), [`.claude/skills/kit-or-local/SKILL.md`](root/.claude/skills/kit-or-local/SKILL.md), [`.claude/skills/lanes-and-worktrees/SKILL.md`](root/.claude/skills/lanes-and-worktrees/SKILL.md) | the same paths | Copy. The first `pull` fills in their placeholders from `kit.toml`. |
 | `.pre-commit-config.yaml`, `.gitleaks.toml`, `.gitattributes` | the same paths | Copy. If the repo has a `.gitattributes`, put the kit block first in it. |
 | `.github/workflows/secrets.yml`, `.github/workflows/doc-checks.yml` | the same paths | Copy. The first `pull` fills in their placeholders from `kit.toml`. |
-| [`gitignore-additions.txt`](bootstrap/gitignore-additions.txt) | `.gitignore` | Append the lines, also the marker lines. Do not copy the file as `.gitignore`. |
+| [`gitignore-additions.txt`](root/gitignore-additions.txt) | `.gitignore` | Append the lines, also the marker lines. Do not copy the file as `.gitignore`. |
 | [`module/`](module/AGENTS.md): `AGENTS.md`, `CLAUDE.md`, `decisions/README.md`, `decisions/historical.md`, `decisions/open-work.md` | each module folder, for example `freemocap/` | Only for a repo with modules ([Modules and logs](#modules-and-logs)). Fill in each `{{...}}`. In `decisions/open-work.md`, replace the example item, or delete it. |
 | [`research/`](research/AGENTS.md): `AGENTS.md`, `README.md`, `references.bib` | `research/` | Copy, then add the module template ([The research module](#the-research-module)) |
 
 The module template is in [`module/`](module/), and the research template is in
-[`research/`](research/), not in `bootstrap/`, because they go into a module folder, not into the
+[`research/`](research/), not in `root/`, because they go into a module folder, not into the
 repo root.
 
 The tools use only the Python standard library and the git CLI. They need Python 3.13 or
@@ -75,7 +75,7 @@ Copy each file of the table above. Keep the dot files: `.pre-commit-config.yaml`
 `.claude/` and `.github/`. With a local checkout of freemocap/project in `../project`, for example:
 
 ```sh
-KIT=../project/agents-and-adr-process/bootstrap
+KIT=../project/repo-kit/root
 cp -r "$KIT"/. .
 rm gitignore-additions.txt
 cat "$KIT/gitignore-additions.txt" >> .gitignore
@@ -118,7 +118,7 @@ Each `{{NAME}}` is a placeholder. Put the value of each placeholder of a kit blo
 PRs target (question 2). `--new` uses it to rank entry IDs. Then run:
 
 ```sh
-python ../project/agents-and-adr-process/bootstrap/tools/kit_sync.py pull
+python ../project/repo-kit/root/tools/kit_sync.py pull
 ```
 
 It fills in the placeholders of the kit blocks and the kit files, and it writes the kit commit into
@@ -376,7 +376,7 @@ raises a limit must add an entry. To start the log in a repo that already has lo
   with no link.
 - Cite an external document, for example a paper, a vendor page, a docs page, a README, a licence
   or a model card, with a citation marker and an entry in a bibliography file.
-  [`CITATIONS.md`](bootstrap/CITATIONS.md) gives the form of a marker and of an entry. A measurement
+  [`CITATIONS.md`](root/CITATIONS.md) gives the form of a marker and of an entry. A measurement
   stays in a decision entry with its script. The block `sources` of `AGENTS.md` gives these rules. A
   marker and an entry hold the metadata and the scope of the review, which a bare URL does not.
 - `references.bib` of the repo root and each decision log outside `research/` hold only the source
@@ -457,7 +457,7 @@ rules needs one PR in each repo. Cite the mirror entry of the other repo with th
 
 ## Private data
 
-The rule is in section 8 of [`AGENTS.md`](bootstrap/AGENTS.md#8-private-data). Four tools enforce
+The rule is in section 8 of [`AGENTS.md`](root/AGENTS.md#8-private-data). Four tools enforce
 it:
 
 - `tools/check_private_data.py` finds user-folder paths, email addresses, private IP addresses,
@@ -468,7 +468,7 @@ it:
 - `tools/check_camera_media.py` refuses a camera recording or a camera frame in the files of a
   commit, by its extension and by its first bytes. The one exception is a golden reference file:
   its path starts with an item of `golden_paths` in `kit.toml`. `--all` lists the tracked files that the rule
-  refuses. The [`commit-files`](bootstrap/.claude/skills/commit-files/SKILL.md) skill gives the
+  refuses. The [`commit-files`](root/.claude/skills/commit-files/SKILL.md) skill gives the
   steps before a commit.
 - The `gitleaks` pre-commit hook scans each commit before it is made.
 - The `secrets.yml` workflow scans the history on each push. It downloads the pinned `gitleaks`
@@ -602,9 +602,9 @@ A branch that started before the repo took the kit has the old layout. When you 
   `skip` of `kit.toml`.
 - Run `uv run python tools/kit_sync.py check`. It must pass.
 
-[`tests/test_kit_sync.py`](../tests/test_kit_sync.py) of this repository tests `pull` and `propose`.
+[`tests/test_kit_sync.py`](tests/test_kit_sync.py) of this repository tests `pull` and `propose`.
 It also checks that no unit holds the name of a repo, and that each placeholder of a unit has a
-value in the [`kit.toml`](bootstrap/kit.toml) template.
+value in the [`kit.toml`](root/kit.toml) template.
 
 ## Versions and releases
 
@@ -698,7 +698,7 @@ The kit has its own SemVer version, in [`manifest.toml`](manifest.toml) and
 - **Patch:** a change of wording, or a fix.
 
 Run the release commands from the root of this repository:
-`python agents-and-adr-process/bootstrap/tools/release.py --root agents-and-adr-process --config release.toml next`.
+`python repo-kit/root/tools/release.py --root repo-kit --config release.toml next`.
 A change of the kit text adds a change note in `changes/` of the kit. A repo gives a change back
 only to this repository, through `propose`. A repo never takes kit text from another repo.
 
@@ -708,7 +708,7 @@ This section applies until skellytracker takes `tools/kit_sync.py`. Then `pull` 
 replace it.
 
 This section is for the maintainers of skellytracker (skellytracker ADR-P3NK). The tool and config
-files in `bootstrap/` are copies of the live files of skellytracker, with exact text edits that
+files in `root/` are copies of the live files of skellytracker, with exact text edits that
 remove the parts that belong only to skellytracker. The skellytracker tool
 `tools/sync_bootstrap_kit.py` holds the list of copies and edits. It is the reference
 implementation of the kit sync. `decisions/template.md` is also a copy.
@@ -730,10 +730,10 @@ row, and run `--write`.
 In skellytracker, `uv run pytest tools/tests` runs `--check` when this checkout is present. The CI
 of skellytracker has no checkout of this repository, so it skips that test.
 
-[`tests/test_agents_and_adr_kit.py`](../tests/test_agents_and_adr_kit.py) runs the copied
+[`repo-kit/tests/test_repo_kit.py`](tests/test_repo_kit.py) runs the copied
 decision-log check on the kit, so the kit log must stay valid. A second test copies `module/` into
 the kit as two modules, fills in `{{ROOT}}` and `{{MODULE}}`, and runs the kit checks on the result.
-The workflow `.github/workflows/agents-and-adr-kit.yml` runs these tests on each push and PR. The
+The workflow `.github/workflows/repo-kit.yml` runs these tests on each push and PR. The
 other kit files (`AGENTS.md`, `CLAUDE.md`, the other decision-log files, `gitignore-additions.txt`,
 `doc-checks.yml` and the files in `module/`) are templates. Change the text outside the blocks by
 hand when a rule of the skellytracker log changes.
