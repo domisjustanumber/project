@@ -12,8 +12,7 @@ stays local and which change goes to the kit as a request.
 
 ## Two places only
 
-- Read only this repository and the kit checkout that `tools/kit_sync.py` finds, at the newest kit
-  commit. For the certify contract, read only this repository and the part of `report-format.md`
+- Read only this repository and the kit that `tools/kit_sync.py` finds, at its newest text. For the certify contract, read only this repository and the part of `report-format.md`
   that applies.
 - Do not read another repository to decide a kit rule. Do not test a proposal on its files, and do
   not collect cases from it.
@@ -25,8 +24,9 @@ stays local and which change goes to the kit as a request.
 
 ## Steps
 
-1. Read the kit at its newest text. `uv run python tools/kit_sync.py check` prints a note when the
-   kit has a newer text. In the kit checkout, run `git fetch`. The kit branch is the remote branch
+1. Read the kit at its newest text. `uv run python tools/kit_sync.py check --online` prints a note
+   when a newer kit release has a newer text. To read or change the kit text before a release, use a
+   local kit checkout, and run `git fetch` in it. The kit branch is the remote branch
    that `git -C <kit> branch -r --contains <commit>` lists, with the commit of `[kit]` in `kit.toml`.
    If it lists two or more branches, ask the user. `pull` and `propose` use the HEAD of the
    checkout, so the checkout must be on the kit branch. Read the log from the commit to the head of
@@ -66,7 +66,8 @@ stays local and which change goes to the kit as a request.
    - Add a decision entry in this repository. One entry can cover two or more parts of one request,
      and a taken unit with its request, when they are one decision.
    - Make the local change, or change the kit text and run `uv run python tools/kit_sync.py propose`.
-     It writes only into the kit checkout.
+     It writes only into a local kit checkout. Ask the user before you run it, unless the task names
+     that kit change. With no local kit checkout, it stops and tells how to make one.
    - Before each write into the kit checkout, run `git -C <kit> status --short` and
      `git -C <kit> branch --show-current`. If the checkout is on another branch, or holds an
      uncommitted change that is not yours, do not write. Put the text in your report and tell the user.

@@ -210,6 +210,10 @@ When the repository has a `research/` module, these rules also apply:
   ({{RULES_ENTRY_LINK}}).
   <!-- /kit -->
   <!-- kit:push-and-attribution -->
+- In the `repos/` folder of the freemocap/project workspace, the workspace `AGENTS.md` also applies.
+  Where the two differ, its rules win for git actions, worktrees, branch names, commit messages and
+  the skill folder.
+- Make or delete a branch, and merge, only with the word of the user. One message can name a list.
 - Do not push to a git remote without the approval of the user. One approval for a PR covers its
   push, its draft PR and its description.
 - Ask the user before any other action that is visible outside this machine, for example a PR
