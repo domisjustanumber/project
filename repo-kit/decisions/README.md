@@ -23,6 +23,7 @@ These entries are `accepted`.
 | [8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md) | SemVer in each repo: change notes, `tools/release.py`, and pinned releases in a product | accepted |
 | [F3BD](entries/F3BD-the-kit-fits-the-workspace-layout-and-rules.md) | The kit fits the workspace: `repo-kit/`, skills in `.agents/skills/`, a kit cache, workspace rules win | accepted |
 | [T8VP](entries/T8VP-writing-for-agents-is-an-imported-kit-skill.md) | `writing-for-agents` is an imported kit skill: the upstream text, hashes, a review step, a weekly PR | accepted |
+| [XV3B](entries/XV3B-a-product-release-is-a-set-of-exact-repo-versions.md) | A product release is a set of exact repo versions: independent SemVer, exact pins in each repo, releases from the bottom up | accepted |
 
 ### Proposed
 

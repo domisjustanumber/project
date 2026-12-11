@@ -1,0 +1,1 @@
+Add the rules for a set of repos in a product: exact pins in each repo, one version of a shared repo, patch releases up the chain, and releases from the bottom up. The skill `release-version` tells the user which repos must move a pin.

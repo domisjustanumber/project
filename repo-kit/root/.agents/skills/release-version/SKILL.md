@@ -34,6 +34,11 @@ Do not edit a version number by hand.
 - Use `--set X.Y.Z` only when the user gives the version.
 - When a product pins this repository, the release also needs a new pin there: the exact version
   and the tag. Tell the user.
+- When another repository pins this repository, that repository needs a patch release that only
+  moves its pin, before the product can take this release. Tell the user which repositories pin
+  this one.
+- Release only after each repository that this repository pins has its release. A final release
+  does not pin a pre-release.
 - If `bump` stops, it tells you why. If it stops after it changed files, it does not commit. Show
   the user the changed files. Do not reset them without the approval of the user.
 - Do not move, delete or push again a tag that you pushed. A defect in a release gets a new

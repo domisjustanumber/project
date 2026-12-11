@@ -36,11 +36,13 @@ result.
 - **The first kit release.** Tag `kit-v1.0.0` after the change of the kit layout merges. Until then
   the kit version stays `1.0.0-alpha.0`, with no tag
   ([ADR-8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md)).
-- **The adoption of SemVer, in this order.** First skellylogs and skellypings (tag `v0.1.0`). Then
+- **The adoption of SemVer, in this order.** First skellylogs and skellypings. Then
   skellyforge, skellysync, freemocap_blender_addon and skellytracker, which move from CalVer. Then
   skellycam. Last freemocap, which pins each of them. Each repo adds a bumpver config, `CHANGELOG.md`,
-  `[versioning]` and the label `no-change-note`
-  ([ADR-8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md)).
+  `[versioning]` and the label `no-change-note`. The first SemVer release of each of these repos is
+  `2.0.0` (or a pre-release of it), the same version as the freemocap `2.0.0` release. A repo can
+  release before freemocap, for example skellycam
+  ([ADR-8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md), [ADR-XV3B](entries/XV3B-a-product-release-is-a-set-of-exact-repo-versions.md)).
 - **The PyPI move from CalVer.** For skellycam, skellytracker, skelly_synchronize, skellyforge and
   skelly_viewer, a maintainer publishes the last CalVer code again as `1.0.0`, then yanks the CalVer
   releases ([ADR-8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md)).
@@ -48,8 +50,15 @@ result.
   `tools/checkout_ci_dependencies.py` clones the tag and checks the package version; a tag build fails
   on a branch source; `build_info.py` records each skelly; the About screen, the telemetry and a
   `versions.json` release asset show them; the workspace commands check out the tags. skellysync gets
-  a tag on the code that freemocap uses (now the branch `philip/rewrite`)
-  ([ADR-8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md)).
+  a tag on the code that freemocap uses (now the branch `philip/rewrite`). The release notes list
+  each skelly version, and the freemocap docs get a table made from the `versions.json` files. Two
+  checks: one fails on two different pins of one skelly, one lists newer skelly releases. The
+  release CI also reads `[tool.skellyspecs]` of each pinned skelly and fails when a repo writes a
+  format major that another repo of the set cannot read (rule of skellyspecs)
+  ([ADR-8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md), [ADR-XV3B](entries/XV3B-a-product-release-is-a-set-of-exact-repo-versions.md)).
+- **Exact pins between the skellies.** skellycam pins skellylogs and skellypings by commit, and
+  skellyforge depends on skellylogs with no version. Each changes to an exact version and a tag,
+  the same versions that freemocap pins ([ADR-XV3B](entries/XV3B-a-product-release-is-a-set-of-exact-repo-versions.md)).
 - **Repo fixes before SemVer.** freemocap_blender_addon builds `bl_info["version"]` from the integers of
   `__version__`, which fails on a pre-release. freemocap writes `__version__` with a `v`. skellycam,
   freemocap and the sdk have packages that bumpver does not bump. skellyspeak needs a first version
