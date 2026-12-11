@@ -1,0 +1,1 @@
+The skill change-decision-log keeps its size-limit rules in its own file, SIZE-LIMITS.md. The agent reads it when tools/check_decision_log.py warns about a limit, and before a PR raises a limit. The lists for the items that move out of open-work.md are in the normative documents, not in AGENTS.md (ADR-87Q9).

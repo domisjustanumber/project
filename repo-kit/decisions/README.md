@@ -25,6 +25,7 @@ These entries are `accepted`.
 | [T8VP](entries/T8VP-writing-for-agents-is-an-imported-kit-skill.md) | `writing-for-agents` is an imported kit skill: the upstream text, hashes, a review step, a weekly PR | accepted |
 | [XV3B](entries/XV3B-a-product-release-is-a-set-of-exact-repo-versions.md) | A product release is a set of exact repo versions: independent SemVer, exact pins in each repo, releases from the bottom up | accepted |
 | [8NNK](entries/8NNK-the-ui-style-system-is-a-kit-unit.md) | The UI style system is a kit unit: `check_ui_style.py`, an agent hook, the skill `ui-style-system` and a rule in `AGENTS.md` | accepted |
+| [87Q9](entries/87Q9-the-size-limit-rules-of-a-log-are-in-their-own-file.md) | The size-limit rules of a log are in `SIZE-LIMITS.md` of the skill `change-decision-log`, and the normative documents hold the lists of moved open work | accepted |
 
 ### Proposed
 
