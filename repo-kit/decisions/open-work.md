@@ -57,5 +57,9 @@ result.
   ([ADR-8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md)).
 - **basic_repo_cookiecutter.** The template has the CalVer setup. It gets the SemVer setup of the kit
   ([ADR-8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md)).
+- **The setting for the upstream-skills workflow.** Turn on "Allow GitHub Actions to create and
+  approve pull requests" in the repository settings of freemocap/project, and of each fork that runs
+  the workflow, when the kit reaches the default branch. Until then the workflow cannot open its PR
+  ([ADR-T8VP](entries/T8VP-writing-for-agents-is-an-imported-kit-skill.md)).
 
 ## Requests
