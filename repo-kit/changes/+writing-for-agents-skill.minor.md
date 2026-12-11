@@ -1,0 +1,1 @@
+Add the imported skill writing-for-agents of mattpocock/skills, release v1.3.2, and tools/upstream_skills.py, which fails on a hand edit of an imported skill and takes a new release. Load writing-for-agents before you add or change a skill or an AGENTS.md: the block skills of AGENTS.md and the skill commit-files say so. .agents/skills/README.md gives the source of each skill.

@@ -27,6 +27,9 @@ its own log, [`decisions/`](decisions/README.md).
 | [`certify-tree-rule.toml`](root/certify-tree-rule.toml), [`certify-tree-rule-cases.toml`](root/certify-tree-rule-cases.toml) | the same paths, in the repo root | For each repo whose code runs in a certify run: today skellytracker, skellycam, freemocap, skellyforge, skellysync, skellylogs, skellypings and the Blender add-on. The block `certify-tree-rule` is the shared part of the rule that tells which changed files make the tree of a certify report modified. The repo adds its own table `[repo]` below the block. The cases file holds the shared test cases of the rule. |
 | [`CITATIONS.md`](root/CITATIONS.md) | `CITATIONS.md` | Copy. It gives the form of a citation marker and of a bibliography entry ([Citations](#citations)). Add `references.bib` in the repo root with the first source. |
 | [`.agents/skills/commit-files/SKILL.md`](root/.agents/skills/commit-files/SKILL.md), [`.agents/skills/change-decision-log/SKILL.md`](root/.agents/skills/change-decision-log/SKILL.md), [`.agents/skills/verify-on-other-systems/SKILL.md`](root/.agents/skills/verify-on-other-systems/SKILL.md), [`.agents/skills/kit-or-local/SKILL.md`](root/.agents/skills/kit-or-local/SKILL.md), [`.agents/skills/lanes-and-worktrees/SKILL.md`](root/.agents/skills/lanes-and-worktrees/SKILL.md) | the same paths | Copy. The first `pull` fills in their placeholders from `kit.toml`. |
+| [`.agents/skills/README.md`](root/.agents/skills/README.md) | the same path | Copy. Add a row for each local skill below the kit block. |
+| [`.agents/skills/writing-for-agents/`](root/.agents/skills/writing-for-agents/SKILL.md): `SKILL.md`, `SKILL-MECHANICS.md`, `agents/openai.yaml`, `LICENSE`, `UPSTREAM.toml` | the same paths | Copy. Do not edit them: they are the text of mattpocock/skills at the tag of `UPSTREAM.toml` ([Imported skills](#imported-skills)). |
+| `tools/upstream_skills.py` | the same path | Copy. It checks each imported skill and takes a new release of it. |
 | `.pre-commit-config.yaml`, `.gitleaks.toml`, `.gitattributes` | the same paths | Copy. If the repo has a `.gitattributes`, put the kit block first in it. |
 | `.github/workflows/secrets.yml`, `.github/workflows/doc-checks.yml` | the same paths | Copy. The first `pull` fills in their placeholders from `kit.toml`. |
 | [`gitignore-additions.txt`](root/gitignore-additions.txt) | `.gitignore` | Append the lines, also the marker lines. Do not copy the file as `.gitignore`. |
@@ -243,6 +246,9 @@ Put the kit in one commit, in one docs PR. Do not push without the approval of t
   Do not renumber a section: other files link to its anchor.
 - **Skills.** Put a long procedure in a skill (`.agents/skills/<skill>/SKILL.md`). An agent loads it
   only for its task. `AGENTS.md` lists each skill and when to use it.
+- **Structure.** The skill `writing-for-agents` gives the structure of a text for an agent: the
+  description of a skill, the pointers to other files and what an agent loads each time. STE gives
+  the words. Load it before you add or change a skill or an `AGENTS.md`.
 - **Permission summaries.** Before a tool call that needs permission, the agent writes one line that
   tells what the call does and what it changes.
 
@@ -646,6 +652,46 @@ took the kit before that change. Do them on a new branch, with a decision entry,
 [`tests/test_kit_sync.py`](tests/test_kit_sync.py) of this repository tests `pull` and `propose`.
 It also checks that no unit holds the name of a repo, and that each placeholder of a unit has a
 value in the [`kit.toml`](root/kit.toml) template.
+
+### Imported skills
+
+An imported skill is a skill that another repository writes. The kit gives one:
+`writing-for-agents`, from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT licence).
+It is in `root/.agents/skills/writing-for-agents/`, as each other kit skill, and it is a file unit
+of each of its files. Its `UPSTREAM.toml` gives the source, the release tag, the commit and the
+SHA-256 of each file. `LICENSE` is the licence of the source.
+
+- Do not edit an imported skill. `tools/upstream_skills.py check` fails on a hand edit. The kit
+  workflow `repo-kit.yml` runs it on the kit. Send a fix to the source as a PR.
+- The workflow `.github/workflows/upstream-skills.yml` of freemocap/project runs each Monday. It
+  runs `tools/upstream_skills.py update` on each imported skill of the kit. The tool takes the newest
+  release tag `v<MAJOR>.<MINOR>.<PATCH>` that is at least 14 days old. When the files of the skill
+  changed, the workflow runs the kit checks and opens a PR with the new text, the new hashes and a
+  change note. When they did not change, it does nothing.
+- To take a release by hand, run
+  `python repo-kit/root/tools/upstream_skills.py update writing-for-agents --root repo-kit/root`,
+  with `--tag <tag>` for a given tag.
+- A repo takes the new text with the next kit version, through `tools/kit_sync.py pull`.
+- The STE rule does not apply to an imported skill. STE gives the words of the other texts, and
+  `writing-for-agents` gives their structure.
+
+#### Turn on the workflow
+
+The workflow does not run until you do these steps. Do them in the repository that holds the
+workflow (freemocap/project, or a fork of it).
+
+1. Merge the workflow to the default branch. GitHub runs a scheduled workflow only from the default
+   branch.
+2. On a fork, open the **Actions** tab and enable the workflows. GitHub turns off Actions on a new
+   fork.
+3. Open **Settings > Actions > General**. Under **Workflow permissions**, select **Allow GitHub
+   Actions to create and approve pull requests**, then select **Save**. Without this setting, the
+   workflow cannot open its PR.
+4. Open **Actions > Upstream skills** and select **Run workflow** to do a test. When the source has
+   no new release, the log shows `writing-for-agents: same v1.3.2` and the workflow opens no PR.
+
+GitHub stops a scheduled workflow after 60 days with no activity in the repository. To start it
+again, open **Actions > Upstream skills** and select **Enable workflow**.
 
 ## Versions and releases
 

@@ -1,0 +1,70 @@
+name: Upstream skills
+
+# Each Monday, take the newest release of each imported skill of the kit that is at least 14 days old
+# (repo-kit/README.md, "Imported skills"). When the files of a skill changed, run the kit checks and
+# open one PR for that skill. A PR that the GITHUB_TOKEN opens starts no other workflow, so this job
+# runs the checks itself. The repository setting "Allow GitHub Actions to create and approve pull
+# requests" must be on. The steps to turn on the workflow are in repo-kit/README.md, "Turn on the
+# workflow".
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: upstream-skills
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Take new releases of the imported skills
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13.18"
+      - name: Update each imported skill and open a PR when it changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for config in repo-kit/root/.agents/skills/*/UPSTREAM.toml; do
+            [ -f "$config" ] || continue
+            name="$(basename "$(dirname "$config")")"
+            git checkout -q "$BASE"
+            result="$(python repo-kit/root/tools/upstream_skills.py update "$name" --root repo-kit/root)"
+            echo "$name: $result"
+            case "$result" in
+              "changed "*) tag="${result#changed }" ;;
+              *) continue ;;
+            esac
+            branch="agent/upstream-$name-$tag"
+            if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+              echo "$branch is already on the remote; its PR is open or was closed by hand"
+              git checkout -q -- . && git clean -qfd
+              continue
+            fi
+            printf '%s\n' "The imported skill $name is now the text of its upstream release $tag." \
+              > "repo-kit/changes/+upstream-$name-${tag//./-}.minor.md"
+            python -m unittest discover -s repo-kit/tests -p "test_*.py"
+            python repo-kit/root/tools/upstream_skills.py check --root repo-kit/root
+            (cd repo-kit/root && python tools/check_links.py)
+            git checkout -q -b "$branch"
+            git add -A repo-kit
+            python repo-kit/root/tools/check_line_ends.py
+            git commit -q -m "Take release $tag of the imported skill $name."
+            git push -q origin "$branch"
+            gh pr create --base "$BASE" --head "$branch" \
+              --title "Take release $tag of the imported skill $name" \
+              --body "The workflow upstream-skills.yml took release $tag of the imported skill \`$name\`. It is the newest release that is at least 14 days old, and the files of the skill changed. The kit checks passed in the workflow. Review the upstream changes before you merge: the kit gives this text to each repo at its next kit version."
+          done
