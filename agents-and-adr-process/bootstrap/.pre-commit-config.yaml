@@ -53,6 +53,13 @@ repos:
         language: system
         stages: [commit-msg]
         verbose: true
+      # A version file that does not hold the current version, or a bad name in changes/.
+      # A repository with no bumpver config passes.
+      - id: versions
+        name: version files and change notes
+        entry: uv run python tools/release.py check
+        language: system
+        pass_filenames: false
       # /kit
       # kit:other-systems-hook
       # A new script that names or guards for a system needs a script-purpose field.

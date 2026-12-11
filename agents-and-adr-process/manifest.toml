@@ -1,6 +1,10 @@
 # The kit text that tools/kit_sync.py syncs (README.md, "Sync a repo with the kit").
 # [[file]]: a kit-owned file. [[block]]: the lines between the markers kit:<name> and /kit of a file.
 # The kit text is in bootstrap/<path>, or in `kit` when the item gives it. All other text is repo-owned.
+# version: the SemVer version of the kit. Its release tag is kit-v<version>. Do not edit it by hand:
+# `tools/release.py bump` writes it (README.md, "Versions of the kit").
+
+version = "1.0.0-alpha.0"
 
 [[file]]
 path = "tools/kit_sync.py"
@@ -191,3 +195,25 @@ name = "certify-tree-rule"
 
 [[file]]
 path = "certify-tree-rule-cases.toml"
+
+[[block]]
+path = "AGENTS.md"
+name = "versions"
+
+[[file]]
+path = "tools/release.py"
+
+[[file]]
+path = "tools/tests/test_release.py"
+
+[[file]]
+path = "towncrier.toml"
+
+[[file]]
+path = ".github/workflows/versions.yml"
+
+[[file]]
+path = ".agents/skills/add-change-note/SKILL.md"
+
+[[file]]
+path = ".agents/skills/release-version/SKILL.md"

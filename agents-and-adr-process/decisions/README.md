@@ -21,6 +21,7 @@ These entries are `accepted`.
 | [B1QZ](entries/B1QZ-two-way-kit-sync.md) | The kit is a two-way hub: `kit_sync.py`, `manifest.toml` and a repo-owned `kit.toml` | accepted |
 | [W045](entries/W045-lf-line-ends-in-each-repo.md) | LF line ends in each repo, set by `.gitattributes` and checked by `check_line_ends.py` | accepted |
 | [KAX0](entries/KAX0-the-kit-decision-log.md) | The decisions of the kit are in `agents-and-adr-process/decisions/` | accepted |
+| [8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md) | SemVer in each repo: change notes, `tools/release.py`, and pinned releases in a product | accepted |
 
 ### Proposed
 

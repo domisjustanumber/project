@@ -39,6 +39,8 @@ The rules in this file also apply.
 | [`change-decision-log`](.claude/skills/change-decision-log/SKILL.md) | Add a decision entry, change a status, absorb or supersede an entry, or move a row of a log |
 | [`kit-or-local`](.claude/skills/kit-or-local/SKILL.md) | Change a text of the kit or of the certify contract, or decide whether a rule stays local or goes to the kit as a request |
 | [`lanes-and-worktrees`](.claude/skills/lanes-and-worktrees/SKILL.md) | Give work to lanes or sub-agents, review or merge it, or make or remove a worktree |
+| [`add-change-note`](.agents/skills/add-change-note/SKILL.md) | Write the change note of a change that a user can see |
+| [`release-version`](.agents/skills/release-version/SKILL.md) | Find the next version, release it, or fix a failed version check |
 | {{SKILL_NAME}} | {{WHEN_TO_USE_IT}} |
 
 ## 3. Install and Test
@@ -211,6 +213,21 @@ When the repository has a `research/` module, these rules also apply:
   <!-- /kit -->
 - Open each PR against `{{DEFAULT_BRANCH}}`.
 - Put one kind of change in each PR: {{CHANGE_KINDS, for example "code", "docs" and "CI"}}.
+
+### Versions and releases
+
+<!-- kit:versions -->
+- The version of this repository is SemVer: `MAJOR.MINOR.PATCH`, with the pre-release forms
+  `-alpha.N`, `-beta.N` and `-rc.N` only. The release tag is `v<version>`. Python metadata holds
+  the PEP 440 form of the same version. `__version__` holds the SemVer form, with no `v`.
+- Do not edit a version number by hand. `tools/release.py bump` writes it, through bumpver.
+- A change that alters what a user or a caller gets needs a change note in `changes/`. The kind of
+  the note sets the next version. Use the skill `add-change-note`.
+- A release needs the approval of the user before its tag is pushed. Use the skill
+  `release-version`.
+- A file format has a spec version that the repository of the specs owns. A release of this
+  repository does not change it.
+<!-- /kit -->
 
 ## 7. Tool Calls
 

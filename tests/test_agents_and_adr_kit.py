@@ -74,6 +74,20 @@ class KitTests(unittest.TestCase):
         for path in tools:
             self.assertNotIn("{{", path.read_text(encoding="utf-8"), path)
 
+    def test_the_kit_version_is_one_semver_version_in_each_file(self):
+        """The kit has its own version and kit-v tags (README.md of the kit, "Versions of the kit")."""
+        release = load(KIT_ROOT / "tools" / "release.py", "kit_release")
+        errors, notes = release.check(KIT_ROOT.parent, "release.toml")
+        self.assertEqual(errors, [])
+        self.assertTrue(notes[0].startswith("versioning: "), notes)
+        self.assertEqual(release.settings(KIT_ROOT.parent, "release.toml")["tag_prefix"], "kit-v")
+
+    def test_the_kit_changelog_uses_the_towncrier_config_of_the_kit_text(self):
+        def body(path):
+            return path.read_text(encoding="utf-8").split("[tool.towncrier]", 1)[1]
+
+        self.assertEqual(body(KIT_ROOT.parent / "towncrier.toml"), body(KIT_ROOT / "towncrier.toml"))
+
 
 if __name__ == "__main__":
     unittest.main()

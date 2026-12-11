@@ -1,0 +1,1 @@
+Add SemVer versions and releases: `tools/release.py`, change notes in `changes/`, the skills `add-change-note` and `release-version`, the `versions` block of `AGENTS.md`, a pre-commit hook and the workflow `versions.yml`. A repo adopts them when it adds a bumpver config.

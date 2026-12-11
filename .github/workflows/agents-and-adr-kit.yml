@@ -24,3 +24,6 @@ jobs:
       - run: python agents-and-adr-process/bootstrap/tools/check_camera_media.py --all
       # Each text file of this repository has LF line ends in the index.
       - run: python agents-and-adr-process/bootstrap/tools/check_line_ends.py
+      # A kit release tag kit-v<version> must be the version in manifest.toml and bumpver.toml (ADR-8VYF of the kit log).
+      - if: startsWith(github.ref, 'refs/tags/kit-v')
+        run: python agents-and-adr-process/bootstrap/tools/release.py --root agents-and-adr-process --config release.toml check --tag "$GITHUB_REF_NAME"

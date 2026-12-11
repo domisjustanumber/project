@@ -52,3 +52,11 @@ RULES_ENTRY_LINK = "[ADR-0001](decisions/entries/0001-decision-log-agents-md-and
 # certify_spec = "specs/certify-checks.yaml"  # The list of the check names (format 5.7, its YAML form).
 # self_test = "the self-test of the project"  # The self-test, in the advice of a refusal line.
 # certify_contract = "the certify contract"  # In the refusal line for a new check.
+
+[versioning]
+# tag_prefix = "v"  # The text before the version in a release tag.
+# remote = "origin"  # The remote that tools/release.py publish pushes to.
+# release_branches = ["main"]  # The branches that publish pushes. [] allows each branch.
+# code_paths = ["src/"]  # The shipped paths. A PR that changes one needs a change note. Default: none.
+# bumpver = ["uv", "run", "bumpver"]  # The command that runs bumpver (in the dev group).
+# towncrier = ["uv", "run", "towncrier"]  # The command that runs towncrier (in the dev group).
