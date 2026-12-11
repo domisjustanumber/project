@@ -64,14 +64,13 @@ Trace the actual code, tests, and contracts end-to-end before proposing changes.
 - Keep action labels stable (e.g., "Real-time processing" stays "Real-time processing" before, during, and after failure; never substitute "Retry" or replay a saved failed request).
 - Errors are diagnostics only—never disable a control, refuse a fresh request, or resurrect stale state because an earlier attempt failed.
 - Derive active/inactive UI state strictly from current server observations; new full snapshots supersede old state, and late responses from obsolete connections are ignored.
-- Test failure → normal click with current settings, independent server restart, reconnect without page refresh, and late responses from old connections against the visible control path.
+- Test each recovery path through the visible control: a normal click with current settings after a failure, an independent server restart, a reconnect without a page refresh, and a late response from an old connection.
 - See `repos/freemocap/current-work-plans/03-transport/message-protocol.md` ("Client recovery and stable controls").
 
 ## Code comments policy
 
-- **No "what" comments:** Never narrate mechanics, `# Step 1 / Step 2` play-by-play, ASCII banner dividers, changelogs, or commented-out code.
+- **Comment the why:** Non-obvious rationale, subtle failure modes/deadlocks, hardware/driver quirks, coordinate-frame or unit boundaries, and intentional architectural tradeoffs that a future reader or agent might otherwise "optimize" away. The code and Git history carry the what: mechanics, step play-by-play, banners, changelogs and old code stay out of comments.
 - **Prefer code over prose:** If a constraint can be expressed via a type, enum, named helper, assertion, or test, make it code.
-- **Keep comments that earn their keep:** Non-obvious "why" rationale, subtle failure modes/deadlocks, hardware/driver quirks, coordinate-frame or unit boundaries, and intentional architectural tradeoffs that a future reader or agent might otherwise "optimize" away.
 - **Update or delete on edit:** Whenever code changes, verify adjacent comments against the new behavior or delete them. Stale comments actively mislead both humans and agents.
 
 ## Branches, editable dependencies, and validation
@@ -84,6 +83,6 @@ Trace the actual code, tests, and contracts end-to-end before proposing changes.
 
 ## Skills and continuity
 
-- Workspace skills live exclusively in `.agents/skills/`: `linear-checklist-task`, `multi-workstream-integration`, and `context-continuity`. Claude Code reads them through `.claude/skills`, an untracked link that `poe setup` makes; never put a skill there.
+- Workspace skills live exclusively in `.agents/skills/`. Claude Code reads them through `.claude/skills`, an untracked link that `poe setup` makes; never put a skill there.
 - Before you add or change a skill, an `AGENTS.md` or a `CLAUDE.md`, load [writing-for-agents](repo-kit/root/.agents/skills/writing-for-agents/SKILL.md) and review the change against it. It is imported unchanged from mattpocock/skills through the kit; never edit it (see [repo-kit/README.md](repo-kit/README.md#imported-skills)).
 - For substantial multi-window work, follow [context-continuity](.agents/skills/context-continuity/SKILL.md) (checkpoints in ignored `.test-artifacts/continuity/<task-id>.md`) and use [agent-guidance/freemocap-recovery.md](agent-guidance/freemocap-recovery.md) to locate canonical domain contracts (`ontology.md`, `conventions.md`, `tensor-contract.md`, `RECORDING_CONTRACT.md`).

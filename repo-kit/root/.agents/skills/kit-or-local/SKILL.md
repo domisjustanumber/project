@@ -1,26 +1,21 @@
 ---
 name: kit-or-local
-description: Use this skill before you add, reword or remove a text that came from the kit or the certify contract, before you write a local workaround for a fault of such a text, before you add a general rule that other repositories can use, and when the kit asks whether a kit change works in this repository.
+description: Kit or local text. Use it before you add, reword or remove a text that came from the kit or the certify contract, before you write a local workaround for a fault of such a text, before you add a general rule that other repositories can use, and when the kit asks whether a kit change works in this repository.
 ---
 
 # Kit or local
 
-This skill uses ASD-STE100 Simplified Technical English.
-The kit-text rules of [`AGENTS.md`](../../../AGENTS.md) also apply.
 The kit must stay the best practice for each repository that uses it. This skill tells which change
 stays local and which change goes to the kit as a request.
 
 ## Two places only
 
-- Read only this repository and the kit that `tools/kit_sync.py` finds, at its newest text. For the certify contract, read only this repository and the part of `report-format.md`
-  that applies.
-- Do not read another repository to decide a kit rule. Do not test a proposal on its files, and do
-  not collect cases from it.
-- You do not have to prove that other repositories need the change. Give the evidence of this
-  repository. The kit, or the contract owner, decides for the others.
-- A text here can belong to a subject that another repository owns. Do not look into that repository
-  to see if it already has the text. Send the text to the owner as a request. Delete it here when the
-  owner answers that it took the text or already has it.
+- Read only this repository and the kit that `tools/kit_sync.py` finds, at its newest text. For the
+  certify contract, read only this repository and the part of `report-format.md` that applies.
+  Decide a kit rule, test a proposal and collect cases with these two sources only.
+- Give the evidence of this repository. The kit, or the contract owner, decides for the others.
+- A text here can belong to a subject that another repository owns. Send the text to the owner as a
+  request. Delete it here when the owner answers that it took the text or already has it.
 
 ## Steps
 

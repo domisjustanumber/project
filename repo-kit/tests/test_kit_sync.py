@@ -409,16 +409,16 @@ class KitSyncTests(unittest.TestCase):
     def test_propose_adds_a_new_block_and_a_new_file(self):
         self.edit(
             "AGENTS.md",
-            "Do not change code that your task does not need.\n",
-            "Do not change code that your task does not need.\n\n<!-- kit:example-rule -->\nTest only here.\n<!-- /kit -->\n",
+            "Change only the code that your task needs.\n",
+            "Change only the code that your task needs.\n\n<!-- kit:example-rule -->\nTest only here.\n<!-- /kit -->\n",
         )
         (self.repo / "tools/check_new.py").write_text("print('new')\n", encoding="utf-8")
         with self.assertRaisesRegex(ks.KitError, "add its two marker lines first"):
             self.propose(new=["AGENTS.md#example-rule"])
         self.edit(
             self.kit_file("root/AGENTS.md"),
-            "Do not change code that your task does not need.\n",
-            "Do not change code that your task does not need.\n\n<!-- kit:example-rule -->\n<!-- /kit -->\n",
+            "Change only the code that your task needs.\n",
+            "Change only the code that your task needs.\n\n<!-- kit:example-rule -->\n<!-- /kit -->\n",
         )
         self.propose(new=["AGENTS.md#example-rule", "tools/check_new.py"])
         manifest = ks.parse_manifest(self.kit_file("manifest.toml").read_text(encoding="utf-8"), "m")

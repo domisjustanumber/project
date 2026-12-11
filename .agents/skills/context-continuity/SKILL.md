@@ -1,20 +1,20 @@
 ---
 name: context-continuity
-description: Preserve task decisions at milestones and recover targeted context after compaction, a handoff, or a resumed session; use when continuing substantial work whose reasoning spans context windows.
+description: Checkpoint a task's decisions at milestones of substantial work, and recover targeted context after compaction, a handoff or a resumed session.
 ---
 
 # Context continuity
 
 Compaction can preserve the next action while losing the reasons that make it
-correct. Treat recovery as part of continuing the task, not a new task or an
-approval gate. Restore the context needed for the next change before editing.
+correct. Recovery is part of continuing the task under its existing approval:
+restore the context needed for the next change, then continue.
 
 ## Preserve at milestones
 
 For substantial ongoing work, maintain one concise checkpoint per task. Update
 it after a material decision, user correction, completed checklist item, or a
-change to the next action. If warned of impending compaction, refresh it then;
-do not rely on advance notice or a hook giving the model another turn.
+change to the next action. Refresh it at each of these milestones, because a
+compaction warning or a hook that gives another turn may never come.
 
 Use the project's established handoff location. Otherwise use a task-specific
 file in an ignored `.test-artifacts/continuity/` directory, after checking the
@@ -56,20 +56,18 @@ unstaged and staged patches separately, and read relevant untracked files direct
 Outside Git, compare against the task's saved baseline when available; otherwise
 record that change provenance is unknown. Distinguish pre-existing user work from
 the task's partial implementation and preserve both. Resolve truncated patch output
-with narrower reads. Limit review to the next edit and its dependencies; do not
-audit unrelated changes. Reconcile active processes before repeating operations.
+with narrower reads. Reconcile active processes before repeating operations.
 
 Recovery is sufficient when you can identify the next action's purpose, owning
 component, applicable definitions and constraints, existing implementation to
 extend, and evidence that will establish completion. Briefly report the recovered
-direction if useful, then continue the already authorized work automatically.
-Reopen only decisions affected by new evidence or explicit user changes.
+direction if useful, then continue. Reopen only decisions affected by new
+evidence or explicit user changes.
 
 When a summary lacks a definition or interface, search the owning repository
 before creating one. Absence from the summary is not evidence of absence from the
-project. Narrow inspection to the next action and expand only to resolve a
-specific gap; routine recovery does not require auditing every repository,
-rereading every plan, or rerunning previously valid tests.
+project. Scope every recovery read to the next edit and its dependencies, and
+widen it only to resolve a specific gap. Previously valid tests stay valid.
 
 ## Resolve gaps proportionately
 
@@ -83,6 +81,5 @@ replacement is supported by evidence. Record the correction and its reason in
 the checkpoint. If consequential intent remains ambiguous after targeted
 inspection, present the conflicting sources, affected decision and smallest
 question the user must resolve. Pause only dependent work and continue independent
-authorized work. Ordinary missing context, a corrected link, or compaction itself
-does not require a user check-in. Preserve uncertainties rather than filling them
-with a plausible new architecture.
+authorized work. Record uncertainties as open in the checkpoint rather than
+filling them with a plausible new architecture.

@@ -1,6 +1,6 @@
 ---
 name: multi-workstream-integration
-description: Coordinate multiple owner agents or chats executing human-approved linear checklists, consolidate their plans and evidence, relay user decisions, and manage dependencies and integration. Use for portfolio-level agent coordination; use linear-checklist-task for each individual execution plan.
+description: Coordinate several owner agents or chats that each run a linear checklist; consolidate their plans and evidence, relay user decisions, and manage dependencies and integration.
 ---
 
 # Multi-workstream integration
@@ -21,9 +21,10 @@ Distinguish proposed, approved, running, blocked, verified, integrated and publi
 Keep an approval record identifying the human instruction and affected revision.
 
 Every owner report to the human must include a clickable link directly to that
-owner's conversation. Use the real title and identifier from the environment.
-For a confirmed local Codex chat, use `[Chat title](codex://threads/THREAD_ID)`.
-Never substitute a report file for a conversation link or invent an agent URL.
+owner's conversation, in the link form that the agent environment gives, with the
+real title and identifier; for example, a local Codex chat is
+`[Chat title](codex://threads/THREAD_ID)`. A report file is not a conversation
+link, and a link you cannot confirm in the environment is not one either.
 If an internal sub-agent has no exposed conversation link, retain its contribution
 but designate a suitable accessible owner chat when authorized; otherwise disclose
 the limitation and resolve access before promising direct navigation. Creating a

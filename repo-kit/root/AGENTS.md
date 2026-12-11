@@ -20,7 +20,7 @@ The STE rule does not apply to an imported skill. Its text stays as its source w
 | `AGENTS.md` | The root instructions file for coding agents |
 | `CLAUDE.md` | Imports this file. It has no other content. |
 | `decisions/` | Decision log ([`README.md`](decisions/README.md)) and its open work ([`open-work.md`](decisions/open-work.md)) |
-| `tools/` | The doc checks: `check_decision_log.py`, `check_links.py`, `check_private_data.py`, `check_camera_media.py`, `check_line_ends.py`, `check_other_systems.py` and `check_references.py`, and the kit sync `kit_sync.py`. Their tests are in `tools/tests/`. |
+| `tools/` | The doc checks, the UI style check and its agent hook, the kit sync, the release tool and the skill tools. Their tests are in `tools/tests/`. |
 | `kit.toml` | The values of this repository for the tools, and the kit commit that it took ([section 4](#4-project-rules)) |
 | `plans/` | A local working folder. Git ignores it. |
 | `CITATIONS.md`, `references.bib` | The form of a citation, and the sources of a published or decided thing ([section 5](#5-decision-log)) |
@@ -54,7 +54,7 @@ Before you add or change a skill, an `AGENTS.md` or a `CLAUDE.md`, load the skil
 | [`lanes-and-worktrees`](.agents/skills/lanes-and-worktrees/SKILL.md) | Give work to lanes or sub-agents, review or merge it, or make or remove a worktree |
 | [`add-change-note`](.agents/skills/add-change-note/SKILL.md) | Write the change note of a change that a user can see |
 | [`release-version`](.agents/skills/release-version/SKILL.md) | Find the next version, release it, or fix a failed version check |
-| [`writing-for-agents`](.agents/skills/writing-for-agents/SKILL.md) | Write or review a skill, an `AGENTS.md` or a `CLAUDE.md`. Imported: do not edit it. |
+| [`writing-for-agents`](.agents/skills/writing-for-agents/SKILL.md) | Write or review a skill, an `AGENTS.md` or a `CLAUDE.md` |
 | [`ui-style-system`](.agents/skills/ui-style-system/SKILL.md) | Change the UI: a screen, a component, a style, a colour, an icon, a dialog or a tooltip. Fix a finding of the UI style check. Only in a repository with a UI. |
 | {{SKILL_NAME}} | {{WHEN_TO_USE_IT}} |
 
@@ -88,7 +88,7 @@ A blocked request fails the test.
 
 {{PROJECT_RULES: the code conventions, the dependency rules and the contracts of this project. Write
 one instruction on each line.}}
-Do not change code that your task does not need.
+Change only the code that your task needs.
 
 <!-- kit:kit-text -->
 Some text of this repository comes from the agents and ADR kit of freemocap/project. This is each
@@ -289,18 +289,6 @@ Do not write these in a tracked file, a commit message or a PR body:
 - a private URL or a private IP address;
 - a raw dump of `env`, `pip list`, `nvidia-smi` or `docker inspect`.
 
-Do not commit a camera recording (video or audio) or a camera frame (a still image or a raw frame
-from a camera). These files are large, and they can contain private information. The one exception
-is a golden reference file: its path starts with an item of `golden_paths` in the table
-`[check_camera_media]` of `kit.toml`. Load the [`commit-files`](.agents/skills/commit-files/SKILL.md)
-skill before each commit.
-
-- A screenshot that shows a camera image is a camera frame. A chart, a diagram or a UI screenshot
-  that shows no camera image is not a camera frame.
-- A results folder can hold summaries, for example JSON, CSV and Markdown files. It must not hold
-  the media. Keep large media outside the repository.
-- To show a camera frame to the user, give its local path. Do not commit the frame.
-
 - Use paths relative to the repository, for example `{{SIBLING_PATH}}`.
 - Give a measurement as a summary with its tool and its version.
 - A report field or a test fake can contain a hostname.
@@ -317,4 +305,9 @@ skill before each commit.
   this warning, tell the user.
 - Turn on secret scanning and push protection for a private repository on the day that it becomes
   public.
+
+Do not commit a camera recording (video or audio) or a camera frame (a still image or a raw frame
+from a camera), except a golden reference file. These files are large, and they can contain private
+information. Load the [`commit-files`](.agents/skills/commit-files/SKILL.md) skill before each
+commit. It gives the rules for camera media.
 <!-- /kit -->
