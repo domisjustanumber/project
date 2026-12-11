@@ -34,6 +34,9 @@ path = "tools/check_line_ends.py"
 path = "tools/link_skills.py"
 
 [[file]]
+path = "tools/move_agent_history.py"
+
+[[file]]
 path = "tools/tests/conftest.py"
 
 [[file]]
@@ -59,6 +62,9 @@ path = "tools/tests/test_line_ends.py"
 
 [[file]]
 path = "tools/tests/test_link_skills.py"
+
+[[file]]
+path = "tools/tests/test_move_agent_history.py"
 
 [[file]]
 path = "tools/tests/test_tools_import_no_product.py"

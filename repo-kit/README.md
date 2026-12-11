@@ -620,6 +620,29 @@ A branch that started before the repo took the kit has the old layout. When you 
   `skip` of `kit.toml`.
 - Run `uv run python tools/kit_sync.py check`. It must pass.
 
+### Move a repo to the layout of kit 1.0.0
+
+Before kit 1.0.0, the kit folder was `agents-and-adr-process/`, the copied files were in
+`bootstrap/`, and the skills were in `.claude/skills/`. Do these steps one time in each repo that
+took the kit before that change. Do them on a new branch, with a decision entry, and commit each step.
+
+1. Copy the new `tools/kit_sync.py` by hand. The old tool looks for `agents-and-adr-process/` and
+   does not find the kit. Take the file from a local checkout, for example
+   `cp ../project/repo-kit/root/tools/kit_sync.py tools/`.
+2. Run `uv run python tools/kit_sync.py pull`. It writes the skills of the kit into
+   `.agents/skills/`, the new tools and the new blocks. The old units in `.claude/skills/` become
+   repo-owned.
+3. Move each skill of the repo: `git mv .claude/skills/<name> .agents/skills/<name>`. Then delete
+   the old kit skills with `git rm -r .claude/skills`. Change the links of the skill table in
+   `AGENTS.md` to `.agents/skills/`. `tools/check_links.py` finds a link that you did not change.
+4. Run `uv run pre-commit install`, then `uv run python tools/link_skills.py`. The second command
+   makes the local link `.claude/skills` for Claude Code. Do this in each clone and each worktree.
+5. In the workspace, move each worktree of the repo into `worktrees/`:
+   `git worktree move <old folder> <workspace>/worktrees/<repo>-<subject>`. Then run
+   `python tools/move_agent_history.py <old folder> <new folder>`, check what it prints, and run it
+   again with `--write`. It points the chat history of Claude Code and Codex at the new folder.
+6. Run `uv run python tools/kit_sync.py check` and the tests of the repo. They must pass.
+
 [`tests/test_kit_sync.py`](tests/test_kit_sync.py) of this repository tests `pull` and `propose`.
 It also checks that no unit holds the name of a repo, and that each placeholder of a unit has a
 value in the [`kit.toml`](root/kit.toml) template.

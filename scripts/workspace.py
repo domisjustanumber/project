@@ -613,6 +613,7 @@ def organize(root: Path, dry_run: bool = False) -> int:
         moves.append((repo["name"], old, new))
     for name, old, new in moves:
         print(f"{'PLAN' if dry_run else 'MOVE'} {name}: {old.relative_to(workspace.root)} -> {new.relative_to(workspace.root)}", flush=True)
+        print(f"  agent history: python repo-kit/root/tools/move_agent_history.py \"{old.resolve()}\" \"{new.resolve()}\"", flush=True)
         if not dry_run:
             new.parent.mkdir(parents=True, exist_ok=True)
             old.rename(new)

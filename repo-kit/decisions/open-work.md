@@ -11,7 +11,18 @@ result.
 - **The adoption of the other repos.** skellycam is the pilot. skellytracker removes
   `tools/sync_bootstrap_kit.py` and takes `kit_sync.py`. skellyspecs, freemocap and skellycertify
   take the kit when they choose. Then the section "Keep the kit current" of the kit README goes
-  ([ADR-B1QZ](entries/B1QZ-two-way-kit-sync.md)).
+  ([ADR-B1QZ](entries/B1QZ-two-way-kit-sync.md)). The skellytracker tool looks for the old folder
+  name `agents-and-adr-process/`, so it does not find the kit after the rename to `repo-kit/`.
+- **The camera media check in skellyfileformat (user, 2026-11-17).** Take the units
+  `tools/check_camera_media.py`, `tools/tests/test_camera_media.py`, the `camera-media` hook, the
+  rule of section 8 of `AGENTS.md` and the skill `commit-files`, with the default golden list
+  `golden/`. Add an entry for the rule: entry 0001 is absorbed there. A run of the tool from outside
+  on 2026-11-17 found no media outside `golden/`. The hook and CI were not checked.
+- **The camera media check in skellytracker (user, 2026-11-17).** Take the same units, or put the
+  rule into its skill `stack-commit`; the skellytracker session decides. Set `golden_paths` to its
+  golden folders, if any. Add an entry for the rule. A run from outside on 2026-11-17 found no media in
+  937 tracked files of the checked-out branch. The worktrees `skellytracker-native-jpeg` and
+  `skellytracker-node-redesign` and their hooks were not checked.
 - **The module templates.** `module/` is not in `manifest.toml`. A repo copies it one time
   ([ADR-B1QZ](entries/B1QZ-two-way-kit-sync.md)).
 - **The kit tests in CI.** The workflow of this repo runs the unittest tests in `tests/`. It does not
@@ -22,10 +33,6 @@ result.
   unit; the refusal gives no hint to replace all of them in one command. After the pull, a tool stops
   on its missing `kit.toml` table, and a new block needs its marker lines by hand. The README does not
   list these steps.
-- **kit_sync and the kit version.** `pull` records the kit version in `[kit]` of `kit.toml`, prints
-  the kit change notes since that version, and stops at a new major version until the user confirms.
-  This waits for the change of the kit layout and of the place where `pull` finds the kit, which
-  fetches the `kit-v` tag ([ADR-8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md)).
 - **The first kit release.** Tag `kit-v1.0.0` after the change of the kit layout merges. Until then
   the kit version stays `1.0.0-alpha.0`, with no tag
   ([ADR-8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md)).
