@@ -1,17 +1,17 @@
 # Workspace source provenance
 
-The outer workspace owns citations for workspace tooling and agent guidance.
-Independent checkouts own their own bibliographies; the workspace checker skips
-`repos/`, legacy checkouts, local agent configuration, and generated artifacts.
+The outer workspace owns the citations of the workspace tooling and the agent guidance. Each
+independent checkout owns its own bibliography. The workspace bibliography is the root
+`references.bib`.
 
-Use braced Better BibTeX-compatible entries in root `references.bib`, with stable
-keys, title, author/editor, URL, access date (`urldate`), `review`, and `claim`.
-Allowed review scopes are metadata, abstract, excerpt, full-text and source-code.
-For limited review include a `note` explaining exactly what was inspected. Omit
-unknown publication metadata. Cite keys beside supported claims with bracketed
-`@key` markers; these are provenance markers, not a rendering integration.
+The markers and the entries follow the rules of the kit:
+[`repo-kit/root/CITATIONS.md`](repo-kit/root/CITATIONS.md), sections "Marker", "Entry" and "An entry
+with no citation". The entries are biblatex, with each value in braces.
 
-Run `python -B tools/check_references.py` and
-`python -B -m unittest discover -s tools -p test_references.py -v`.
-The validator and in-memory tests are adapted from Core's existing validator;
-they check syntax and attribution consistency, not whether a claim is true.
+## Check
+
+Run `poe check-references`. It runs the citation checker of the kit on the workspace root:
+`repo-kit/root/tools/check_references.py --root .`. The checker skips `repos/`, `worktrees/`,
+`repo-kit/`, the legacy checkout folders, the local agent folders and generated folders. The checks
+find a syntax error and a key with no entry. They cannot find a false claim or an address that does
+not open.

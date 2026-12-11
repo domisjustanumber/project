@@ -1,0 +1,27 @@
+# The change notes and the changelog of the kit (README.md, "Versions of the kit"). The same text as
+# root/towncrier.toml: a test compares them.
+[tool.towncrier]
+directory = "changes"
+filename = "CHANGELOG.md"
+start_string = "<!-- towncrier release notes start -->\n"
+title_format = "## {version} ({project_date})"
+issue_format = "#{issue}"
+orphan_prefix = "+"
+underlines = ["", "", ""]
+wrap = false
+all_bullets = true
+
+[[tool.towncrier.type]]
+directory = "major"
+name = "Breaking changes"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "minor"
+name = "New features"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "patch"
+name = "Fixes"
+showcontent = true

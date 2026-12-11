@@ -1,0 +1,1 @@
+In the freemocap/project workspace, the workspace rules win for git actions, worktrees, branch names, commit messages and the skill folder. A branch, a merge and a kit change need the word of the user.
