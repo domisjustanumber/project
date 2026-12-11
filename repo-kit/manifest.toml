@@ -229,3 +229,24 @@ path = ".agents/skills/add-change-note/SKILL.md"
 
 [[file]]
 path = ".agents/skills/release-version/SKILL.md"
+
+[[file]]
+path = "tools/upstream_skills.py"
+
+[[file]]
+path = "tools/tests/test_upstream_skills.py"
+
+[[file]]
+path = ".agents/skills/writing-for-agents/UPSTREAM.toml"
+
+[[file]]
+path = ".agents/skills/writing-for-agents/LICENSE"
+
+[[file]]
+path = ".agents/skills/writing-for-agents/SKILL.md"
+
+[[file]]
+path = ".agents/skills/writing-for-agents/SKILL-MECHANICS.md"
+
+[[file]]
+path = ".agents/skills/writing-for-agents/agents/openai.yaml"
