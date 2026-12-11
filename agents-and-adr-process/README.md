@@ -686,6 +686,32 @@ A product that bundles repos, for example the freemocap installer, pins each rep
   the telemetry show them, and each release attaches them as `versions.json`.
 - The workspace commands check out the pinned tags. A working branch starts from a tag.
 
+### A set of repos in a product
+
+Each repo of a product keeps its own version. A product release is the record of which version of
+each repo goes with it ([ADR-XV3B](decisions/entries/XV3B-a-product-release-is-a-set-of-exact-repo-versions.md)).
+
+- **The record.** The pins of the product are the one source. The release notes of the product list
+  the version of each bundled repo, and a table in the docs of the product is made from the
+  `versions.json` files.
+- **Exact pins in each repo.** A library that depends on another repo of the product also pins it
+  by an exact version and by its tag. It does not use a range or a commit.
+- **One version of a shared repo.** Repos that pin the same repo pin the same version. A check in
+  the product fails on two different pins of one repo.
+- **A release of a shared repo.** Each repo that pins it makes a patch release that only moves that
+  pin. Then the product moves all of its pins in one PR.
+- **Releases between product releases.** A repo releases when it needs to. The pin of the product
+  moves only in a PR of the product, with a change note: `patch` for a fix, `minor` for a change
+  that a user can see. An urgent fix gets a patch release of the product that only moves that pin.
+- **Newer releases.** A check in the product lists the releases that are newer than its pins. A
+  person moves the pins. No bot opens a PR.
+- **Order.** A product release goes from the bottom of the dependency chain to the top. The product
+  releases last. A final release of the product has no pre-release pin.
+- **Major versions.** A break in a repo steps the major version of that repo only. The product
+  steps its major version only when the product itself breaks.
+- **A shared start.** The repos can start the new scheme at one shared version, together with the
+  product. After that start, the versions move apart.
+
 ### Versions of the kit
 
 The kit has its own SemVer version, in [`manifest.toml`](manifest.toml) and
