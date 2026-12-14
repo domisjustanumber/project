@@ -85,9 +85,10 @@ cat "$KIT/gitignore-additions.txt" >> .gitignore
 python tools/link_skills.py
 ```
 
-`tools/link_skills.py` makes `.claude/skills` a link to `.agents/skills`: a symbolic link on Linux
-and macOS, a directory junction on Windows. git does not track the link. After
-`uv run pre-commit install`, a hook makes the link in each new clone and worktree.
+`tools/link_skills.py` makes `.claude/skills` a symbolic link to `.agents/skills`. When Windows refuses
+the link, it makes a copy ([ADR-1T7E](decisions/entries/1T7E-claude-skills-is-a-copy-when-windows-refuses-the-link.md)). git does not track `.claude/skills`. After
+`uv run pre-commit install`, the hook `skills-link` makes it in each new clone and worktree, and
+updates the copy at each commit, checkout and merge. Edit a skill only in `.agents/skills`.
 
 Read each copied file before you change it.
 
@@ -568,9 +569,9 @@ the value, in one line of text.
 
 | Table | Content |
 |---|---|
-| `[sync]` | `adopt`: only these unit IDs (default: all units). `skip`: the unit IDs that the repo does not take. A repo with no certify self-test can skip the other-systems rule: `AGENTS.md#other-systems`, `.pre-commit-config.yaml#other-systems-hook`, `tools/check_other_systems.py`, `tools/tests/test_other_systems.py` and `.agents/skills/verify-on-other-systems/SKILL.md`. A repo whose code runs in no certify run also skips the tree rule of certify: `certify-tree-rule.toml#certify-tree-rule` and `certify-tree-rule-cases.toml`. A repo with no UI skips the UI style unit: `AGENTS.md#ui-style`, `.pre-commit-config.yaml#ui-style-hook`, `tools/check_ui_style.py`, `tools/ui_style_hook.py`, `tools/tests/test_check_ui_style.py` and `.agents/skills/ui-style-system/SKILL.md`. `kit`: the path of a local kit checkout. `url`: the kit repository, default `https://github.com/freemocap/project`. |
+| `[sync]` | `adopt`: only these unit IDs (default: all units). `skip`: the unit IDs that the repo does not take. A repo with no certify self-test can skip the other-systems rule: `AGENTS.md#other-systems`, `.pre-commit-config.yaml#other-systems-hook`, `tools/check_other_systems.py`, `tools/tests/test_other_systems.py` and `.agents/skills/verify-on-other-systems/SKILL.md`. A repo whose code runs in no certify run also skips the tree rule of certify: `certify-tree-rule.toml#certify-tree-rule` and `certify-tree-rule-cases.toml`. A repo with no UI skips the UI style unit: `AGENTS.md#ui-style`, `.pre-commit-config.yaml#ui-style-hook`, `tools/check_ui_style.py`, `tools/ui_style_hook.py`, `tools/tests/test_check_ui_style.py` and `.agents/skills/ui-style-system/SKILL.md`. A repo whose own git hooks use `post-checkout` or `post-merge` can skip `.pre-commit-config.yaml#skills-link-hook`, remove the two names from `default_install_hook_types`, and run `tools/link_skills.py` by hand. `kit`: the path of a local kit checkout. `url`: the kit repository, default `https://github.com/freemocap/project`. |
 | `[values]` | The value of each placeholder |
-| `[check_decision_log]`, `[check_private_data]`, `[check_links]`, `[check_references]`, `[check_camera_media]`, `[check_ui_style]` | The values of each tool. The docstring of the tool lists them. Keep each table, also when it is empty: `tools/kit_config.py` stops a tool when its table is missing, when a key is unknown, or when a value has the wrong type. The default of `golden_paths` allows no golden file. |
+| `[check_decision_log]`, `[check_private_data]`, `[check_links]`, `[check_references]`, `[check_camera_media]`, `[check_other_systems]`, `[check_ui_style]`, `[versioning]` | The values of each tool. The docstring of the tool lists them. Keep each table, also when it is empty: `tools/kit_config.py` stops a tool when its table is missing, when a key is unknown, or when a value has the wrong type. The default of `golden_paths` allows no golden file. |
 | `[kit]` | `pull` and `propose` write it: the kit commit and its kit version, the SHA-256 of `[values]` and of the filled text of each unit at that commit, and each local change that waits for the kit. Do not edit it. |
 
 ### Commands
@@ -634,15 +635,27 @@ took the kit before that change. Do them on a new branch, with a decision entry,
 
 1. Copy the new `tools/kit_sync.py` by hand. The old tool looks for `agents-and-adr-process/` and
    does not find the kit. Take the file from a local checkout, for example
-   `cp ../project/repo-kit/root/tools/kit_sync.py tools/`.
-2. Run `uv run python tools/kit_sync.py pull`. It writes the skills of the kit into
+   `cp ../project/repo-kit/root/tools/kit_sync.py tools/`. The old tool gives no sign that it is out
+   of date: its `check` still passes.
+2. Prepare the files that the repo owns. The pull does not write them:
+   - Add each missing table of the [`kit.toml`](root/kit.toml) template to `kit.toml`, for example
+     `[versioning]`, also when it is empty.
+   - Add the two marker lines of each new block to its file, for example
+     `# kit:skills-link-hook` and `# /kit` in `.pre-commit-config.yaml`.
+   - When the repo has a CalVer bumpver config, change it to SemVer now ([Move from
+     CalVer](#move-from-calver)).
+
+   Then run `uv run python tools/kit_sync.py pull --major`. It writes the skills of the kit into
    `.agents/skills/`, the new tools and the new blocks. The old units in `.claude/skills/` become
-   repo-owned.
+   repo-owned. The pull refuses a unit that has no hash in `kit.toml` and differs from the kit. Read
+   the difference, then give `--replace <unit>` for each such unit in one command. A kit skill that
+   you moved with `git mv` before the pull is such a unit, because the hash belongs to its old path.
 3. Move each skill of the repo: `git mv .claude/skills/<name> .agents/skills/<name>`. Then delete
    the old kit skills with `git rm -r .claude/skills`. Change the links of the skill table in
    `AGENTS.md` to `.agents/skills/`. `tools/check_links.py` finds a link that you did not change.
 4. Run `uv run pre-commit install`, then `uv run python tools/link_skills.py`. The second command
-   makes the local link `.claude/skills` for Claude Code. Do this in each clone and each worktree.
+   makes `.claude/skills` for Claude Code. Run the first command once in each clone, and the second
+   in each clone and each worktree.
 5. In the workspace, move each worktree of the repo into `worktrees/`:
    `git worktree move <old folder> <workspace>/worktrees/<repo>-<subject>`. Then run
    `python tools/move_agent_history.py <old folder> <new folder>`, check what it prints, and run it
@@ -712,9 +725,13 @@ it when they choose.
   `changes/<name>.<major|minor|patch>.md`. The largest kind since the last release sets the next
   version. towncrier writes the notes into `CHANGELOG.md` at the release. Commit messages stay plain
   English and do not set the version.
-- **Release.** `tools/release.py bump` runs towncrier and bumpver, commits `Release v<version>.`
-  and makes the tag. `tools/release.py publish` shows the commit and the tag, asks, and pushes both
-  in one atomic push. bumpver does not commit, tag or push.
+- **Release.** `tools/release.py bump` runs towncrier and bumpver and commits `Release v<version>.`
+  That commit goes into a release PR. After the merge, `tools/release.py publish` on the merged commit
+  shows the commit and the tag, asks, makes the tag and pushes only the tag. A person with write
+  access runs it, because a tag that a GitHub Action pushes with its default token starts no build.
+  bumpver does not commit, tag or push ([ADR-1XYE](decisions/entries/1XYE-a-release-goes-through-a-pr-and-ships-only-in-the-installers.md)).
+- **Installers only.** From 2.0, users get freemocap and the repos in it only through the installers.
+  No repo publishes to PyPI.
 - **A tag does not move.** A defect in a release gets a new version.
 - **Spec versions.** A file format has a spec version in SemVer that skellyspecs owns. A release of
   a repo does not change it. When the format changes, skellyspecs steps the spec version by its own
@@ -753,14 +770,17 @@ it when they choose.
 
 ### Move from CalVer
 
-pip sorts `2.0.0` below a CalVer version such as `2025.10.1024`. Thus a plain `pip install` keeps
-the newest CalVer release after a repo moves to SemVer. A maintainer of the PyPI project does these
-steps, in this order:
+A repo changes its bumpver config from CalVer to SemVer in the same change that takes the kit.
+`tools/release.py check` refuses a CalVer version, and the hook `versions` then stops each commit. The
+change of the config releases nothing ([ADR-1XYE](decisions/entries/1XYE-a-release-goes-through-a-pr-and-ships-only-in-the-installers.md)).
 
-1. Publish the code of the last CalVer release again as `1.0.0`, from a branch made at its tag.
-2. Yank each CalVer release on PyPI. pip still installs a yanked release for an exact pin
-   (`==2025.4.1037`), so the old freemocap releases continue to install.
-3. Publish the first SemVer release of the new code, for example `2.0.0-alpha.0`.
+1. Set the first SemVer version and the pattern as [Adopt the process in a
+   repo](#adopt-the-process-in-a-repo) tells, and write the version into each file of
+   `file_patterns`. Old CalVer tags can stay: `bump` ignores them.
+2. Delete each workflow that publishes to PyPI, before the first SemVer tag. GitHub runs the workflow
+   files of the tagged commit, so a `v*` tag on a commit with such a workflow publishes the package.
+
+Leave the v1 releases on PyPI. `pip install freemocap` 1.8.2 pins them.
 
 ### Pins in a product
 

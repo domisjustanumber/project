@@ -63,7 +63,7 @@ def test_only_semver_with_alpha_beta_and_rc_parses() -> None:
 
 
 def git(root: Path, *args: str) -> str:
-    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True).stdout
+    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True).stdout  # noqa: S603, S607
 
 
 @pytest.fixture
@@ -137,26 +137,48 @@ def test_note_refuses_a_second_note_of_the_same_name(repo: Path) -> None:
         rl.cmd_note(repo, "patch", "Fix the crash on close.", None)
 
 
-def test_publish_refuses_a_commit_with_no_tag_and_shows_one_atomic_push(repo: Path) -> None:
-    with pytest.raises(rl.ReleaseError, match="not the commit of the tag v1.2.3"):
-        rl.cmd_publish(repo, "kit.toml", yes=True, dry_run=True)
-    git(repo, "tag", "-a", "v1.2.3", "-m", "Release v1.2.3.")
+def test_publish_tags_only_the_merged_release_commit(repo: Path, tmp_path_factory: pytest.TempPathFactory) -> None:
+    remote = tmp_path_factory.mktemp("remote")
+    git(remote, "init", "-q", "--bare")
+    git(repo, "remote", "add", "origin", str(remote))
+    git(repo, "push", "-q", "origin", "main")
+    git(repo, "checkout", "-q", "-b", "release")
+    git(repo, "commit", "-q", "--allow-empty", "-m", "Release v1.2.3.")
+    git(repo, "push", "-q", "origin", "release")
+    with pytest.raises(rl.ReleaseError, match="not on origin/main; merge the release PR"):
+        rl.cmd_publish(repo, "kit.toml", yes=True, dry_run=False)
+
+    git(repo, "push", "-q", "origin", "release:main")
     shown = rl.cmd_publish(repo, "kit.toml", yes=False, dry_run=True)
-    assert shown[-1] == "git push --atomic origin HEAD:refs/heads/main refs/tags/v1.2.3"
-    git(repo, "checkout", "-q", "-b", "work")
-    with pytest.raises(rl.ReleaseError, match="not a release branch"):
-        rl.cmd_publish(repo, "kit.toml", yes=True, dry_run=True)
+    assert shown[-1] == "git push origin refs/tags/v1.2.3"
+    assert git(repo, "tag") == "", "a dry run makes no tag"
+
+    release = git(repo, "rev-parse", "HEAD").strip()
+    rl.cmd_note(repo, "patch", "Fix a later bug.", None)
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "Later work.")
+    git(repo, "push", "-q", "origin", "release:main")
+    with pytest.raises(rl.ReleaseError, match="1 newer change notes"):
+        rl.cmd_publish(repo, "kit.toml", yes=True, dry_run=False)
+
+    git(repo, "checkout", "-q", "--detach", release)
+    assert rl.cmd_publish(repo, "kit.toml", yes=True, dry_run=False) == ["publish: pushed v1.2.3 to origin"]
+    assert git(remote, "rev-parse", "v1.2.3^{commit}").strip() == release
+    git(repo, "commit", "-q", "--allow-empty", "-m", "Another commit.")
+    git(repo, "push", "-q", "--force", "origin", "HEAD:main")
+    with pytest.raises(rl.ReleaseError, match="a tag does not move"):
+        rl.cmd_publish(repo, "kit.toml", yes=True, dry_run=False)
 
 
 @pytest.mark.skipif(not (shutil.which("bumpver") and shutil.which("towncrier")), reason="bumpver and towncrier are not installed")
-def test_bump_writes_the_files_and_the_changelog_commits_and_tags(repo: Path) -> None:
+def test_bump_writes_the_files_and_the_changelog_and_commits(repo: Path) -> None:
     rl.cmd_note(repo, "minor", "Add the export of C3D files.", None)
     rl.cmd_note(repo, "patch", "Fix a crash on close.", "42")
     git(repo, "add", "-A")
     git(repo, "commit", "-q", "-m", "Notes.")
     assert rl.cmd_bump(repo, "kit.toml", "alpha", False, None, False)[0].startswith("bump: 1.2.3 -> 1.3.0-alpha.0")
     assert git(repo, "log", "-1", "--format=%s").strip() == "Release v1.3.0-alpha.0."
-    assert git(repo, "tag", "--points-at", "HEAD").split() == ["v1.3.0-alpha.0"]
+    assert git(repo, "tag") == ""
     assert (repo / "pkg" / "__init__.py").read_text(encoding="utf-8") == '__version__ = "1.3.0-alpha.0"\n'
     assert 'version = "1.3.0a0"  # bumpver' in (repo / "pyproject.toml").read_text(encoding="utf-8")
     changelog = (repo / "CHANGELOG.md").read_text(encoding="utf-8")
@@ -164,3 +186,18 @@ def test_bump_writes_the_files_and_the_changelog_commits_and_tags(repo: Path) ->
     assert "Fix a crash on close. (#42)" in changelog
     assert git(repo, "status", "--porcelain") == ""
     assert rl.check(repo, tag="v1.3.0-alpha.0")[0] == []
+
+
+@pytest.mark.skipif(not (shutil.which("bumpver") and shutil.which("towncrier")), reason="bumpver and towncrier are not installed")
+def test_bump_ignores_an_old_calver_tag(repo: Path) -> None:
+    """A version pattern that starts with v makes bumpver read v2025.09.1097 as the current version."""
+    config = repo / "pyproject.toml"
+    text = config.read_text(encoding="utf-8").replace('current_version = "1.2.3"', 'current_version = "v1.2.3"')
+    config.write_text(text.replace('version_pattern = "', 'version_pattern = "v'), encoding="utf-8")
+    (repo / "pkg" / "__init__.py").write_text('__version__ = "v1.2.3"\n', encoding="utf-8")
+    rl.cmd_note(repo, "patch", "Fix a crash on close.", None)
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "Pattern with v.")
+    git(repo, "tag", "v2025.09.1097")
+    rl.cmd_bump(repo, "kit.toml", None, False, None, False)
+    assert 'current_version = "v1.2.4"' in config.read_text(encoding="utf-8")

@@ -12,16 +12,18 @@ A skill has one of three sources:
   when its text is not the upstream text.
 - **Local:** this repository writes it.
 
+A skill with no link is one that a repository can skip (`skip` in `kit.toml`).
+
 | Skill | Source |
 |---|---|
 | [`commit-files`](commit-files/SKILL.md) | Kit |
 | [`change-decision-log`](change-decision-log/SKILL.md) | Kit |
 | [`kit-or-local`](kit-or-local/SKILL.md) | Kit |
 | [`lanes-and-worktrees`](lanes-and-worktrees/SKILL.md) | Kit |
-| [`verify-on-other-systems`](verify-on-other-systems/SKILL.md) | Kit |
-| [`add-change-note`](add-change-note/SKILL.md) | Kit |
-| [`release-version`](release-version/SKILL.md) | Kit |
-| [`ui-style-system`](ui-style-system/SKILL.md) | Kit. Only for a repository with a UI. |
+| `verify-on-other-systems` | Kit |
+| `add-change-note` | Kit |
+| `release-version` | Kit |
+| `ui-style-system` | Kit. Only for a repository with a UI. |
 | [`writing-for-agents`](writing-for-agents/SKILL.md) | Imported through the kit: [mattpocock/skills](https://github.com/mattpocock/skills), MIT licence. The tag is in its `UPSTREAM.toml`. |
 <!-- /kit -->
 

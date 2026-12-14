@@ -1,0 +1,1 @@
+An agent does not propose a higher limit for `open-work.md`. The merge of a lane needs the word of the user. The tree rule of certify has version 3. The skill table does not link a skill that a repo can skip. The README lists the steps that a pull to kit 1.0.0 does not do (ADR-3WQ8).

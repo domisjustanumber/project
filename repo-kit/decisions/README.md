@@ -27,6 +27,9 @@ These entries are `accepted`.
 | [8NNK](entries/8NNK-the-ui-style-system-is-a-kit-unit.md) | The UI style system is a kit unit: `check_ui_style.py`, an agent hook, the skill `ui-style-system` and a rule in `AGENTS.md` | accepted |
 | [87Q9](entries/87Q9-the-size-limit-rules-of-a-log-are-in-their-own-file.md) | The size-limit rules of a log are in `SIZE-LIMITS.md` of the skill `change-decision-log`, and the normative documents hold the lists of moved open work | accepted |
 | [3N10](entries/3N10-skellyspecs-steps-each-spec-version.md) | skellyspecs steps each spec version in SemVer and records the first app release that wrote it; replaces the last sentence of 8VYF rule 10 | accepted |
+| [1XYE](entries/1XYE-a-release-goes-through-a-pr-and-ships-only-in-the-installers.md) | A release goes through a PR, its tag comes after the merge, and 2.0 ships only in the installers; replaces 8VYF rule 7 and parts of 8VYF rule 4 and XV3B rule 6 | accepted |
+| [1T7E](entries/1T7E-claude-skills-is-a-copy-when-windows-refuses-the-link.md) | `.claude/skills` is a generated copy when Windows refuses the link, and its hook has its own block; replaces the junction of F3BD rule 3 | accepted |
+| [3WQ8](entries/3WQ8-fixes-from-the-first-pulls-of-kit-1-0-0-alpha-0.md) | Fixes from the first pulls of kit 1.0.0-alpha.0: the `open-work.md` limit, the merge of a lane, the certify tree rule, the skill table | accepted |
 
 ### Proposed
 

@@ -34,10 +34,10 @@ The STE rule does not apply to an imported skill. Its text stays as its source w
 Load the skill that matches the task.
 If your agent does not support skills, read the file `.agents/skills/<skill>/SKILL.md`.
 The rules in this file also apply.
-The skills are only in `.agents/skills/`.
-Claude Code reads `.claude/skills`, which is a local link to that folder.
-Run `uv run python tools/link_skills.py` once in each clone to make the link.
-Do not add a skill to `.claude/skills`.
+Edit and add skills only in `.agents/skills/`.
+Claude Code reads `.claude/skills`, a local link to that folder, or a generated copy on Windows.
+Run `uv run python tools/link_skills.py` once in each clone and each worktree to make it. The hook
+`skills-link` then updates it.
 An imported skill comes from another repository. Its folder has an `UPSTREAM.toml` that names the
 source. [`.agents/skills/README.md`](.agents/skills/README.md) gives the source of each skill.
 Do not edit an imported skill. `tools/upstream_skills.py check` fails when its text is not the
@@ -261,8 +261,8 @@ When the repository has a `research/` module, these rules also apply:
 - Do not edit a version number by hand. `tools/release.py bump` writes it, through bumpver.
 - A change that alters what a user or a caller gets needs a change note in `changes/`. The kind of
   the note sets the next version. Use the skill `add-change-note`.
-- A release needs the approval of the user before its tag is pushed. Use the skill
-  `release-version`.
+- A release goes through a PR. The tag comes after the merge, on the merged commit, and it needs the
+  approval of the user. Use the skill `release-version`.
 - A file format has a spec version that the repository of the specs owns. A release of this
   repository does not change it.
 <!-- /kit -->

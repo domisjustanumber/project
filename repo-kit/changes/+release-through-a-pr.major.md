@@ -1,0 +1,1 @@
+`tools/release.py bump` makes no tag. The release commit goes through a PR, and `publish` then tags the merged commit and pushes only the tag. `bump` ignores old CalVer tags. From 2.0 no repo publishes to PyPI: delete the PyPI workflow of a repo before its first SemVer tag (ADR-1XYE).

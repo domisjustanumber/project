@@ -12,18 +12,23 @@ Do not edit a version number by hand.
 
 ## Steps
 
-1. Make sure that the release branch is current and that the working tree is clean.
+1. Start from the head of the release branch, with a clean working tree. Make a
+   branch for the release PR, with the word of the user, for example `release-2.0.0`.
 2. Run `uv run python tools/release.py next`. Add `--pre alpha`, `--pre beta` or `--pre rc` for a
    pre-release, or `--final` to end a pre-release series. The tool prints the current version, the
    change notes and the next version.
 3. Show the user the next version and the change notes. Ask the user to approve the version.
 4. Run `uv run python tools/release.py bump` with the same options. It writes `CHANGELOG.md` and the
-   version files, makes the commit `Release v<version>.` and makes the annotated tag. It does not
-   push.
-5. Run `uv run python tools/release.py publish --dry-run`. Show the user the commit, the tag, the
-   remote and the branch.
-6. When the user says yes to this push, run `uv run python tools/release.py publish --yes`. It
-   pushes the commit and the tag in one atomic push. The tag starts the release builds.
+   version files and makes the commit `Release v<version>.` It makes no tag.
+5. Open the release PR with the approval of the user, and give it the label `no-change-note`: the
+   release removes the notes and adds none. The release waits until the PR is merged.
+6. Check out the merged commit on the release branch. Run
+   `uv run python tools/release.py publish --dry-run`. Show the user the commit, the tag and the
+   remote.
+7. When the user says yes to this tag, run `uv run python tools/release.py publish --yes`. It makes
+   the annotated tag and pushes only the tag. The tag starts the release builds, so a person with
+   write access to the repository runs this step. A tag that a GitHub Action pushes with its default
+   token starts no build.
 
 ## Rules
 
@@ -35,6 +40,8 @@ Do not edit a version number by hand.
   this one.
 - Release only after each repository that this repository pins has its release. A final release
   does not pin a pre-release.
+- If `publish` finds newer change notes, other work merged after the release. Check out the merge
+  commit of the release PR and run `publish` there.
 - If `bump` stops, it tells you why. If it stops after it changed files, it does not commit. Show
   the user the changed files. Do not reset them without the approval of the user.
 - Do not move, delete or push again a tag that you pushed. A defect in a release gets a new

@@ -4,10 +4,9 @@ This file holds the open work of the [decision log](README.md) of the kit. Read 
 apply to your task. Delete an item when its work is done. The PR that closes an item records the
 result.
 
-- **The merge branch of the kit.** For now the kit work merges into `dom/agents-and-adr-kit`
-  (user, 2026-11-23: "everything gets merged into dom/agents-and-adr-kit for now"). The branch
-  of freemocap/project that `dom/agents-and-adr-kit` merges to is not chosen
-  ([ADR-B1QZ](entries/B1QZ-two-way-kit-sync.md)).
+- **The merge of the kit to upstream.** The kit merges to `main` of freemocap/project in one PR, after the
+  fixes of 2026-12-14 (user, 2026-12-14). Ask the user before you open the PR. Until then the kit work
+  merges into `dom/agents-and-adr-kit` ([ADR-B1QZ](entries/B1QZ-two-way-kit-sync.md)).
 - **The adoption of the other repos.** skellycam is the pilot. skellytracker removes
   `tools/sync_bootstrap_kit.py` and takes `kit_sync.py`. skellyspecs, freemocap and skellycertify
   take the kit when they choose. Then the section "Keep the kit current" of the kit README goes
@@ -26,13 +25,17 @@ result.
 - **The module templates.** `module/` is not in `manifest.toml`. A repo copies it one time
   ([ADR-B1QZ](entries/B1QZ-two-way-kit-sync.md)).
 - **The kit tests in CI.** The workflow of this repo runs the unittest tests in `tests/`. It does not
-  run the pytest tests of `root/tools/tests/`. One of them, the `.gitignore` test of
-  `test_private_data.py`, cannot pass in the kit folder, because the kit is not a repo.
-- **kit_sync when a repo takes a unit that it skipped (freemocap, kit 39fac7a).** `pull --replace` of
-  one such unit is refused while another skipped unit differs, and shows only the diff of that other
-  unit; the refusal gives no hint to replace all of them in one command. After the pull, a tool stops
-  on its missing `kit.toml` table, and a new block needs its marker lines by hand. The README does not
-  list these steps.
+  run the pytest tests of `root/tools/tests/`. Run them on Linux and Windows (user, 2026-12-14) when the
+  next item is done. Leave out the `.gitignore` test of `test_private_data.py`: it cannot pass in the
+  kit folder, because the kit is not a repo.
+- **Two fixes that skellycam proposes.** Three tests of `test_move_agent_history.py` fail on Windows,
+  because `/work/camera` is not an absolute path there. `release.py bump` does not update `uv.lock`, so
+  `uv sync --locked` fails on the release commit. The kit covers `uv.lock` only, not
+  `package-lock.json` (user, 2026-12-14). freemocap has a wrapper, `tools/bump_version.py`, for both
+  files. Its session asks the user what happens to it.
+- **The refusal of `kit_sync.py pull`.** When two or more units need `--replace`, the refusal shows
+  only the diff of a unit that the command did not name. It gives no hint to name all of them in one
+  command. The README gives the steps.
 - **The first kit release.** Tag `kit-v1.0.0` after the change of the kit layout merges. Until then
   the kit version stays `1.0.0-alpha.0`, with no tag
   ([ADR-8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md)).
@@ -43,9 +46,11 @@ result.
   `2.0.0` (or a pre-release of it), the same version as the freemocap `2.0.0` release. A repo can
   release before freemocap, for example skellycam
   ([ADR-8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md), [ADR-XV3B](entries/XV3B-a-product-release-is-a-set-of-exact-repo-versions.md)).
-- **The PyPI move from CalVer.** For skellycam, skellytracker, skelly_synchronize, skellyforge and
-  skelly_viewer, a maintainer publishes the last CalVer code again as `1.0.0`, then yanks the CalVer
-  releases ([ADR-8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md)).
+- **The PyPI workflows.** skellytracker, skellyforge, skellysync and freemocap_blender_addon publish to
+  PyPI on each `v*` tag. Each repo deletes that workflow before its first SemVer tag. Else the tag
+  publishes the package ([ADR-1XYE](entries/1XYE-a-release-goes-through-a-pr-and-ships-only-in-the-installers.md)).
+- **CalVer configs.** skellytracker, skellyforge, skellysync and freemocap_blender_addon change the
+  bumpver config to SemVer in the change that takes the kit ([ADR-1XYE](entries/1XYE-a-release-goes-through-a-pr-and-ships-only-in-the-installers.md)).
 - **The freemocap installer pins.** In freemocap: an exact version and a `tag` for each skelly source;
   `tools/checkout_ci_dependencies.py` clones the tag and checks the package version; a tag build fails
   on a branch source; `build_info.py` records each skelly; the About screen, the telemetry and a
@@ -66,25 +71,10 @@ result.
   alpha.26. skellyforge removes `.github/workflows/bump_version.yml`, which makes a CalVer bump.
   skellyspeak needs a first version above its old tag `v4.0.6`. skellydocs keeps `release-it` or moves to bumpver when it adopts
   ([ADR-8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md)).
-- **The PyPI names that do not exist.** PyPI has no project `skellylogs`, `skellypings` or
-  `freemocap_blender_addon` (read 2026-12-14). Another person can take a name. pip also cannot install a
-  published skellycam that pins skellylogs and skellypings by an exact version. A maintainer registers
-  the names before the first SemVer release. The add-on is on PyPI only as
-  `ajc27-freemocap-blender-addon` ([ADR-XV3B](entries/XV3B-a-product-release-is-a-set-of-exact-repo-versions.md)).
-- **Old CalVer tags stop `release.py bump`.** When the bumpver pattern starts with `v`, bumpver reads a
-  tag such as `v2025.09.1097` as the current version and refuses `v2.0.0-alpha.7`. skellycam has this
-  pattern and this tag. A test on 2026-12-14 with bumpver 2026.1132 failed with the pattern
-  `vMAJOR.MINOR.PATCH[-TAG.NUM]` and passed with the pattern of the kit README, which has no `v`. Give
-  `--ignore-vcs-tag` to bumpver in `tools/release.py`, and add a test with a CalVer tag
-  ([ADR-8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md)).
-- **A release to a branch that requires a PR.** `release.py publish` pushes the commit and the tag to the
-  release branch. A rule of skellytracker requires a PR for `main` (read 2026-12-14), so GitHub refuses
-  the push of a person who cannot bypass the rule. freemocap, skellycam and skellysync also protect
-  `main`; their rules were not read. Choose a bypass, or a tag on the merged commit after the PR
-  ([ADR-8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md)).
-- **Tests of freemocap on a PR of a skelly (idea, not decided).** A PR of a skelly runs the fast tests of
-  freemocap against its commit. Then a break shows before the release of the skelly, not when freemocap
-  moves its pin ([ADR-XV3B](entries/XV3B-a-product-release-is-a-set-of-exact-repo-versions.md)).
+- **Automation between repos (later).** These two ideas wait until each repo has SemVer and exact pins
+  (user, 2026-12-14). A PR of a skelly runs the fast tests of freemocap against its commit. A tag of a
+  skelly opens a PR in freemocap that moves the pin. The second idea changes rule 8 of
+  [ADR-XV3B](entries/XV3B-a-product-release-is-a-set-of-exact-repo-versions.md), "No bot opens a PR" ([ADR-1XYE](entries/1XYE-a-release-goes-through-a-pr-and-ships-only-in-the-installers.md)).
 - **basic_repo_cookiecutter.** The template has the CalVer setup. It gets the SemVer setup of the kit
   ([ADR-8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md)).
 - **The setting for the upstream-skills workflow.** Turn on "Allow GitHub Actions to create and

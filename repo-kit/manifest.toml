@@ -153,6 +153,10 @@ path = ".pre-commit-config.yaml"
 name = "local-hooks"
 
 [[block]]
+path = ".pre-commit-config.yaml"
+name = "skills-link-hook"
+
+[[block]]
 path = ".gitleaks.toml"
 name = "gitleaks-config"
 

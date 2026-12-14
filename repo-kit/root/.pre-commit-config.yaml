@@ -60,21 +60,17 @@ repos:
         entry: uv run python tools/release.py check
         language: system
         pass_filenames: false
-      # A real .claude/skills folder: a second copy of the skills. A missing link only gives a warning.
+      # /kit
+      # kit:skills-link-hook
+      # Give .claude/skills the skills of .agents/skills: a link, or a copy on Windows. A run updates the copy.
+      # It stops a commit when .claude/skills holds an edit or a skill of its own.
       - id: skills-link
         name: skills link
-        entry: uv run python tools/link_skills.py --check
-        language: system
-        pass_filenames: false
-        always_run: true
-      # Make the link .claude/skills -> .agents/skills in a new clone or worktree.
-      - id: skills-link-make
-        name: make skills link
         entry: uv run python tools/link_skills.py
         language: system
         pass_filenames: false
         always_run: true
-        stages: [post-checkout, post-merge]
+        stages: [pre-commit, post-checkout, post-merge]
       # /kit
       # kit:other-systems-hook
       # A new script that names or guards for a system needs a script-purpose field.

@@ -580,7 +580,7 @@ class Workspace:
 
 
 def link_skills(root: Path) -> int:
-    """Make .claude/skills a link to .agents/skills, so that Claude Code finds the workspace skills."""
+    """Give .claude/skills the skills of .agents/skills, so that Claude Code finds the workspace skills."""
     tool = root / "repo-kit" / "root" / "tools" / "link_skills.py"
     if not tool.is_file():
         return 0

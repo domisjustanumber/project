@@ -86,7 +86,7 @@ def new_session_text(path: Path, old: str, new: str) -> tuple[str | None, set[st
         if data is not None and change_cwd(data, old, new):
             changed = True
             line = json.dumps(data, ensure_ascii=False, separators=(",", ":")) + line[len(body) :]
-            cwds |= {v for v in find_cwds(data)}
+            cwds |= set(find_cwds(data))
         lines.append(line)
     return ("".join(lines) if changed else None), cwds
 

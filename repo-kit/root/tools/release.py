@@ -26,19 +26,22 @@ or PR number, or ``+`` and a short slug when there is none.
   note decides the step. At ``0.y.z``, a ``major`` note steps the minor. In a pre-release series, a
   note that needs a larger step than the series gives moves the series to the larger version.
 - ``note`` writes a change note.
-- ``bump`` needs a clean working tree. It runs towncrier and bumpver, runs ``check``, commits with
-  the message ``Release <tag>.`` and makes the annotated tag. It does not push.
+- ``bump`` needs a clean working tree. It runs towncrier and bumpver, runs ``check`` and commits with
+  the message ``Release <tag>.`` It makes no tag and does not push: the commit goes into a release PR.
 - ``check`` fails when a version file does not hold the current version, when a file in
   ``changes/`` has a bad name, when ``--tag`` is not the tag of the current version, or when the
   branch changes a path of ``code_paths`` since ``--notes BASE`` and adds no change note.
-- ``publish`` shows the commit and the tag, asks, and then pushes both in one atomic push. Without a
-  terminal it pushes only with ``--yes``. An agent gives ``--yes`` only after the user said yes.
+- ``publish`` runs after the release PR merged, on the merged commit. It fetches the remote. It refuses
+  a commit that is not on a release branch of the remote, that fails ``check``, or that holds a change
+  note: the note came after the release. It shows the commit and the tag and asks. Then it makes the
+  annotated tag and pushes only the tag. Without a terminal it pushes only with ``--yes``. An agent
+  gives ``--yes`` only after the user said yes.
 
 The table ``[versioning]`` of ``kit.toml`` has these keys. Each comment gives the default::
 
     tag_prefix = "v"                      # The text before the version in a tag.
     remote = "origin"                     # The remote of publish.
-    release_branches = ["main"]           # The branches that publish pushes. [] allows each branch.
+    release_branches = ["main"]           # The branches that hold a merged release. [] allows each branch.
     code_paths = []                       # The paths whose change needs a change note. [] checks none.
     bumpver = ["uv", "run", "bumpver"]    # The command that runs bumpver.
     towncrier = ["uv", "run", "towncrier"]  # The command that runs towncrier.
@@ -365,10 +368,11 @@ def cmd_bump(root: Path, config: str, pre: str | None, final: bool, given: str |
     tag = values["tag_prefix"] + str(new)
     steps = [
         [*values["towncrier"], "build", "--yes", "--version", str(new)],
-        [*values["bumpver"], "update", "--set-version", bv.prefix + str(new), "--no-commit", "--no-tag-commit", "--no-push"],
+        # Without --ignore-vcs-tag, an old CalVer tag such as v2025.09.1097 counts as the current version.
+        [*values["bumpver"], "update", "--set-version", bv.prefix + str(new), "--ignore-vcs-tag", "--no-commit", "--no-tag-commit", "--no-push"],
     ]
     if dry_run:
-        return [f"bump: {current} -> {new}, tag {tag}", *(" ".join(s) for s in steps), f"git commit -m 'Release {tag}.'", f"git tag -a {tag}"]
+        return [f"bump: {current} -> {new}, tag {tag}", *(" ".join(s) for s in steps), f"git commit -m 'Release {tag}.'"]
     if git(root, "status", "--porcelain", "--", "."):
         raise ReleaseError("the working tree has changes; commit or stash them first")
     if git(root, "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}", check=False):
@@ -380,8 +384,7 @@ def cmd_bump(root: Path, config: str, pre: str | None, final: bool, given: str |
     if errors:
         raise ReleaseError("after the bump, check fails; the files are changed but not committed:\n" + "\n".join(errors))
     git(root, "commit", "--quiet", "-m", f"Release {tag}.")
-    git(root, "tag", "-a", tag, "-m", f"Release {tag}.")
-    return [f"bump: {current} -> {new}; committed and tagged {tag}. Nothing is pushed: run `release.py publish`."]
+    return [f"bump: {current} -> {new}; committed. Open the release PR. After it merges, run `release.py publish` to tag {tag}."]
 
 
 def cmd_publish(root: Path, config: str, yes: bool, dry_run: bool) -> list[str]:
@@ -390,29 +393,39 @@ def cmd_publish(root: Path, config: str, yes: bool, dry_run: bool) -> list[str]:
     if bv is None:
         raise ReleaseError("no bumpver config")
     tag = values["tag_prefix"] + str(bv.version)
+    remote = values["remote"]
     head = git(root, "rev-parse", "HEAD")
-    if git(root, "rev-parse", "--verify", "--quiet", "refs/tags/" + tag + "^{commit}", check=False) != head:
-        raise ReleaseError(f"HEAD is not the commit of the tag {tag}; run `release.py bump` first")
     if git(root, "status", "--porcelain"):
         raise ReleaseError("the working tree has changes; commit or stash them first")
-    branch = git(root, "branch", "--show-current")
-    if not branch:
-        raise ReleaseError("HEAD is not on a branch")
-    if values["release_branches"] and branch not in values["release_branches"]:
-        raise ReleaseError(f"{branch} is not a release branch ({', '.join(values['release_branches'])})")
-    remote = values["remote"]
-    command = ["git", "push", "--atomic", remote, f"HEAD:refs/heads/{branch}", f"refs/tags/{tag}"]
-    shown = [f"publish: {git(root, 'log', '-1', '--format=%h %s')}", f"tag: {tag}", f"to: {remote} {branch}", " ".join(command)]
+    git(root, "fetch", "--quiet", remote)
+    merged = git(root, "branch", "--remotes", "--contains", head, "--format=%(refname:lstrip=3)", "--list", f"{remote}/*").split()
+    allowed = values["release_branches"]
+    on = [branch for branch in merged if branch != "HEAD" and (not allowed or branch in allowed)]
+    if not on:
+        wanted = ", ".join(f"{remote}/{branch}" for branch in allowed) or remote
+        raise ReleaseError(f"HEAD is not on {wanted}; merge the release PR, then check out the merged commit")
+    errors, _ = check(root, config)
+    if errors:
+        raise ReleaseError("check fails:\n" + "\n".join(errors))
+    if notes := note_files(root)[0]:
+        raise ReleaseError(f"HEAD is not the release of {tag}: it holds {len(notes)} newer change notes; check out the merged release commit")
+    tagged = git(root, "rev-parse", "--verify", "--quiet", "refs/tags/" + tag + "^{commit}", check=False)
+    if tagged not in ("", head):
+        raise ReleaseError(f"the tag {tag} exists on another commit; a tag does not move")
+    command = ["git", "push", remote, f"refs/tags/{tag}"]
+    shown = [f"publish: {git(root, 'log', '-1', '--format=%h %s')}", f"tag: {tag}", f"to: {remote} (on {', '.join(on)})", " ".join(command)]
     if dry_run:
         return shown
     print("\n".join(shown))
     if not yes:
         if not sys.stdin.isatty():
             raise ReleaseError("no terminal to ask; give --yes once the user said yes to this push")
-        if input("Push this commit and tag? [y/N] ").strip().lower() not in ("y", "yes"):
+        if input("Make and push this tag? [y/N] ").strip().lower() not in ("y", "yes"):
             return ["publish: not pushed"]
+    if not tagged:
+        git(root, "tag", "-a", tag, "-m", f"Release {tag}.")
     git(root, *command[1:])
-    return [f"publish: pushed {tag} and {branch} to {remote}"]
+    return [f"publish: pushed {tag} to {remote}"]
 
 
 def main(argv: list[str]) -> int:
