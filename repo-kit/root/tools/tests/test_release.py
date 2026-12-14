@@ -140,6 +140,7 @@ def test_a_repository_with_no_bumpver_config_is_not_adopted(tmp_path: Path) -> N
 
 def test_note_refuses_a_second_note_of_the_same_name(repo: Path) -> None:
     assert rl.cmd_note(repo, "patch", "Fix the crash on close.", None) == ["wrote changes/+fix-the-crash-on-close.patch.md"]
+    assert (repo / "changes" / "+fix-the-crash-on-close.patch.md").read_bytes() == b"Fix the crash on close.\n"  # LF on Windows too.
     with pytest.raises(rl.ReleaseError, match="exists"):
         rl.cmd_note(repo, "patch", "Fix the crash on close.", None)
 
