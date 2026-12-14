@@ -43,8 +43,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13" # setup-python has no 3.13.18 for Windows.
-      # The release tests skip without bumpver and towncrier. The versions are those of repo-kit/release.toml.
-      - run: python -m pip install pytest==9.2.0 bumpver==2026.1132 towncrier==26.9.0
+      # The release tests skip without bumpver, towncrier and uv. The first two versions are those of repo-kit/release.toml.
+      - run: python -m pip install pytest==9.2.0 bumpver==2026.1132 towncrier==26.9.0 uv==0.13.7
       # The deselected test reads the .gitignore of a repo. The kit folder is not a repo and has none.
       - run: python -m pytest tools --deselect tools/tests/test_private_data.py::test_private_terms_file_is_ignored_by_git
         working-directory: repo-kit/root

@@ -30,11 +30,6 @@ result.
   `kit.toml`. Until then the text is correct.
 - **The module templates.** `module/` is not in `manifest.toml`. A repo copies it one time
   ([ADR-B1QZ](entries/B1QZ-two-way-kit-sync.md)).
-- **The fix of `uv.lock` that skellycam proposes.** `release.py bump` does not update `uv.lock`, so
-  `uv sync --locked` fails on the release commit. The kit covers `uv.lock` only, not
-  `package-lock.json` (user, 2026-12-14). freemocap deletes its wrapper
-  `tools/bump_version.py` when the kit has this fix (user, 2026-12-14). In `uv.lock`, only the version
-  line of the package of the repo can change.
 - **The refusal of `kit_sync.py pull`.** When two or more units need `--replace`, the refusal shows
   only the diff of a unit that the command did not name. It gives no hint to name all of them in one
   command. The README gives the steps.

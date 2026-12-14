@@ -232,3 +232,31 @@ def test_bump_ignores_an_old_calver_tag(repo: Path) -> None:
     git(repo, "tag", "v2025.09.1097")
     rl.cmd_bump(repo, "kit.toml", None, False, None, False)
     assert 'current_version = "v1.2.4"' in config.read_text(encoding="utf-8")
+
+
+@pytest.fixture
+def locked(repo: Path) -> Path:
+    """The test repository with a current ``uv.lock`` and a change note, in a commit."""
+    if not all(shutil.which(tool) for tool in ("bumpver", "towncrier", "uv")):
+        pytest.skip("bumpver, towncrier or uv is not installed")
+    subprocess.run(["uv", "lock"], cwd=repo, check=True, capture_output=True)  # noqa: S607
+    rl.cmd_note(repo, "patch", "Fix a crash on close.", None)
+    git(repo, "add", "-A")
+    git(repo, "commit", "-m", "Fix a crash.")
+    return repo
+
+
+def test_bump_writes_only_the_project_version_in_uv_lock(locked: Path) -> None:
+    before = git(locked, "show", "HEAD:uv.lock")
+    rl.cmd_bump(locked, "kit.toml", "alpha", False, None, False)
+    assert git(locked, "show", "HEAD:uv.lock") == before.replace('version = "1.2.3"', 'version = "1.2.4a0"') != before
+    assert git(locked, "status", "--porcelain") == ""
+
+
+def test_bump_refuses_an_old_uv_lock_and_changes_nothing(locked: Path) -> None:
+    lock = locked / "uv.lock"
+    lock.write_text(lock.read_text(encoding="utf-8").replace('version = "1.2.3"', 'version = "1.2.2"'), encoding="utf-8", newline="\n")
+    git(locked, "commit", "-am", "An old lock file.")
+    with pytest.raises(rl.ReleaseError):
+        rl.cmd_bump(locked, "kit.toml", "alpha", False, None, False)
+    assert git(locked, "status", "--porcelain") == ""

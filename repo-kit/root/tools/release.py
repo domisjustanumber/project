@@ -28,6 +28,8 @@ or PR number, or ``+`` and a short slug when there is none.
 - ``note`` writes a change note.
 - ``bump`` needs a clean working tree. It runs towncrier and bumpver, runs ``check`` and commits with
   the message ``Release <tag>.`` It makes no tag and does not push: the commit goes into a release PR.
+  It also writes the new version in ``uv.lock`` when there is one. It refuses a ``uv.lock`` that is
+  already out of date, so that the release commit changes no dependency.
 - ``check`` fails when a version file does not hold the current version, when a file in
   ``changes/`` has a bad name, when ``--tag`` is not the tag of the current version, or when the
   branch changes a path of ``code_paths`` since ``--notes BASE`` and adds no change note.
@@ -385,6 +387,8 @@ def cmd_bump(root: Path, config: str, pre: str | None, final: bool, given: str |
         # Without --ignore-vcs-tag, an old CalVer tag such as v2025.09.1097 counts as the current version.
         [*values["bumpver"], "update", "--set-version", bv.prefix + str(new), "--ignore-vcs-tag", "--no-commit", "--no-tag-commit", "--no-push"],
     ]
+    if (root / "uv.lock").is_file():  # It holds the project version. An old one fails `uv sync --locked`.
+        steps = [["uv", "lock", "--check"], *steps, ["uv", "lock"]]
     if dry_run:
         return [f"bump: {current} -> {new}, tag {tag}", *(" ".join(s) for s in steps), f"git commit -m 'Release {tag}.'"]
     refuse_a_fork(root, values["remote"])
