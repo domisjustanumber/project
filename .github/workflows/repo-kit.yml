@@ -29,3 +29,22 @@ jobs:
       # A kit release tag kit-v<version> must be the version in manifest.toml and bumpver.toml (ADR-8VYF of the kit log).
       - if: startsWith(github.ref, 'refs/tags/kit-v')
         run: python repo-kit/root/tools/release.py --root repo-kit --config release.toml check --tag "$GITHUB_REF_NAME"
+
+  tool-tests:
+    name: Kit tool tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13.18"
+      # The release tests skip without bumpver and towncrier. The versions are those of repo-kit/release.toml.
+      - run: python -m pip install pytest==9.2.0 bumpver==2026.1132 towncrier==26.9.0
+      # The deselected test reads the .gitignore of a repo. The kit folder is not a repo and has none.
+      - run: python -m pytest tools --deselect tools/tests/test_private_data.py::test_private_terms_file_is_ignored_by_git
+        working-directory: repo-kit/root
