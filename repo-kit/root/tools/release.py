@@ -32,7 +32,8 @@ or PR number, or ``+`` and a short slug when there is none.
   already out of date, so that the release commit changes no dependency.
 - ``check`` fails when a version file does not hold the current version, when a file in
   ``changes/`` has a bad name, when ``--tag`` is not the tag of the current version, or when the
-  branch changes a path of ``code_paths`` since ``--notes BASE`` and adds no change note.
+  branch changes a path of ``code_paths`` since ``--notes BASE`` and adds no change note. A path that
+  matches ``no_note_paths`` does not count.
 - ``publish`` runs after the release PR merged, on the merged commit. It fetches the remote. It refuses
   a commit that is not on a release branch of the remote, that fails ``check``, or that holds a change
   note: the note came after the release. It shows the commit and the tag and asks. Then it makes the
@@ -49,6 +50,7 @@ The table ``[versioning]`` of ``kit.toml`` has these keys. Each comment gives th
     remote = "origin"                     # The remote of publish.
     release_branches = ["main"]           # The branches that hold a merged release. [] allows each branch.
     code_paths = []                       # The paths whose change needs a change note. [] checks none.
+    no_note_paths = []                    # Patterns of paths in code_paths that need no note, for example "**/tests/**".
     bumpver = ["uv", "run", "bumpver"]    # The command that runs bumpver.
     towncrier = ["uv", "run", "towncrier"]  # The command that runs towncrier.
 
@@ -65,7 +67,7 @@ import subprocess
 import sys
 import tomllib
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kit_config import kit_values  # noqa: E402
@@ -75,6 +77,7 @@ KEYS = {
     "remote": "str",
     "release_branches": "list[str]",
     "code_paths": "list[str]",
+    "no_note_paths": "list[str]",
     "bumpver": "list[str]",
     "towncrier": "list[str]",
 }
@@ -83,6 +86,7 @@ DEFAULTS = {
     "remote": "origin",
     "release_branches": ["main"],
     "code_paths": [],
+    "no_note_paths": [],
     "bumpver": ["uv", "run", "bumpver"],
     "towncrier": ["uv", "run", "towncrier"],
 }
@@ -314,11 +318,11 @@ def check(root: Path, config: str = "kit.toml", tag: str | None = None, notes_ba
     if tag is not None and tag != values["tag_prefix"] + str(version):
         errors.append(f"tag {tag}: the files hold {version}, so the tag must be {values['tag_prefix']}{version}")
     if notes_base is not None:
-        errors += missing_note(root, values["code_paths"], notes_base)
+        errors += missing_note(root, values["code_paths"], values["no_note_paths"], notes_base)
     return errors, [f"versioning: {version} checked in {len(bv.files)} files"]
 
 
-def missing_note(root: Path, code_paths: list[str], base: str) -> list[str]:
+def missing_note(root: Path, code_paths: list[str], no_note_paths: list[str], base: str) -> list[str]:
     if not code_paths:
         return []
     top = Path(git(root, "rev-parse", "--show-toplevel"))
@@ -328,6 +332,7 @@ def missing_note(root: Path, code_paths: list[str], base: str) -> list[str]:
     added = git(root, "diff", "--name-only", "--diff-filter=A", f"{base}...HEAD").splitlines()
     local = [p[len(prefix) :] for p in changed if p.startswith(prefix)]
     code = [p for p in local if any(p == c.rstrip("/") or p.startswith(c.rstrip("/") + "/") for c in code_paths)]
+    code = [p for p in code if not any(PurePosixPath(p).full_match(pattern) for pattern in no_note_paths)]
     note_added = any(NOTE.match(Path(p).name) for p in added if p.startswith(prefix + CHANGES + "/"))
     if code and not note_added:
         return [

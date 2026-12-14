@@ -18,7 +18,7 @@
 #
 # The meaning of `true`, `false` and `null` is that of section 3.2 of `report-format.md`, the certify report format. A case
 # that changes that meaning needs a change of that section first. A case that only adds a path pattern does not.
-version = 3
+version = 4
 
 [repo]
 version = 1
@@ -75,6 +75,11 @@ expected = false
 name = "nested-repository"
 listing = ["? nested/"]
 expected = true
+
+[[case]]
+name = "untracked-change-note"
+listing = ["? changes/+fix-a-crash.patch.md"]
+expected = false
 
 [[case]]
 name = "tracked-doc-change"

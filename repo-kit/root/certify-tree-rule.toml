@@ -2,7 +2,7 @@
 # The shared part of the tree rule of certify. A change of a path that matches no pattern of `allowed`
 # makes the tree modified. A change goes through the kit, with a decision entry, and adds 1 to `version`.
 [shared]
-version = 3
+version = 4
 allowed = [
   # noise of tools and systems
   "**/__pycache__/**", "**/.DS_Store", "**/._*", "**/Thumbs.db", "**/desktop.ini", ".venv*/**",
@@ -10,8 +10,8 @@ allowed = [
   "plans/**", ".private-terms", "certify-report-*.md", ".certify-work/**", "dist/.gitignore",
   # editors
   ".vscode/**", ".idea/**", ".cursor/**", ".claude/**", ".agents/**",
-  # docs
-  "*.md", "LICENSE", "CITATION.cff", "references.bib", "CODEOWNERS", "docs/**", "*-docs/**",
+  # docs and change notes
+  "*.md", "changes/**", "LICENSE", "CITATION.cff", "references.bib", "CODEOWNERS", "docs/**", "*-docs/**",
   # decisions, specs, research
   "decisions/**", "specs/**", "research/**",
   # CI and hooks

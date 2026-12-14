@@ -80,5 +80,6 @@ UI_BASELINE = "app-ui/ui-style-baseline.json"  # The ratchet baseline of tools/c
 # remote = "origin"  # The remote that tools/release.py publish pushes the tag to.
 # release_branches = ["main"]  # The branches that hold a merged release. [] allows each branch.
 # code_paths = ["src/"]  # The shipped paths. A PR that changes one needs a change note. Default: none.
+# no_note_paths = ["**/tests/**"]  # Patterns of paths in code_paths that need no change note. Default: none.
 # bumpver = ["uv", "run", "bumpver"]  # The command that runs bumpver (in the dev group).
 # towncrier = ["uv", "run", "towncrier"]  # The command that runs towncrier (in the dev group).

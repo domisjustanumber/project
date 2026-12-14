@@ -770,7 +770,8 @@ it when they choose.
    `versions.yml`, the hook `versions`, the block `versions` of `AGENTS.md` and the skills
    `add-change-note` and `release-version`.
 4. Set `[versioning]` in `kit.toml`: at least `code_paths`, and `release_branches` when releases
-   come from a branch other than `main`.
+   come from a branch other than `main`. When `code_paths` holds tests, add their patterns to
+   `no_note_paths`, for example `"**/tests/**"`.
 5. Add `CHANGELOG.md` with the line `<!-- towncrier release notes start -->`.
 6. Make the label `no-change-note` in the GitHub repo.
 7. Remove the old bump commands, for example `poe bump-alpha`, and the bumpver `commit`, `tag` and

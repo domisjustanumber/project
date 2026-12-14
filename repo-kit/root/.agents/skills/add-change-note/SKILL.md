@@ -12,8 +12,8 @@ writes the notes into `CHANGELOG.md` at the release. Commit messages do not set 
 
 - Write a note when the change alters what a user or a caller gets from a release: the code, the
   installed files, the file formats, the command-line options or the public API.
-- Do not write a note for a change of tests, CI, the decision log, `plans/` or docs only. Then the
-  PR gets the label `no-change-note`.
+- Do not write a note for a change of tests, CI, the decision log, `plans/` or docs only. If CI
+  still asks for one, the PR gets the label `no-change-note`.
 - Write one note for each change that a user can see. One PR can have more than one note.
 
 ## Select the kind

@@ -134,6 +134,22 @@ def test_a_branch_that_changes_shipped_code_needs_a_change_note(repo: Path) -> N
     assert rl.check(repo, notes_base="main")[0] == []
 
 
+def test_a_path_of_no_note_paths_needs_no_change_note(repo: Path) -> None:
+    config = repo / "kit.toml"
+    config.write_text(config.read_text(encoding="utf-8") + 'no_note_paths = ["**/tests/**"]\n', encoding="utf-8")
+    git(repo, "commit", "-q", "-am", "Config.")
+    git(repo, "checkout", "-q", "-b", "work")
+    (repo / "pkg" / "tests" / "unit").mkdir(parents=True)
+    (repo / "pkg" / "tests" / "unit" / "test_core.py").write_text("x = 1\n", encoding="utf-8")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "A test.")
+    assert rl.check(repo, notes_base="main")[0] == []
+    (repo / "pkg" / "core.py").write_text("x = 1\n", encoding="utf-8")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "Code.")
+    assert "changes 1 shipped files" in rl.check(repo, notes_base="main")[0][0]
+
+
 def test_a_repository_with_no_bumpver_config_is_not_adopted(tmp_path: Path) -> None:
     assert rl.check(tmp_path) == ([], ["versioning: not adopted (no bumpver config)"])
 
