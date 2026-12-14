@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -10,8 +11,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import move_agent_history as mah  # noqa: E402
 
-OLD = "/work/camera"
-NEW = "/work/repos/camera"
+DRIVE = "C:" if os.name == "nt" else ""  # On Windows, a path with no drive is not absolute.
+OLD = DRIVE + "/work/camera"
+NEW = DRIVE + "/work/repos/camera"
 
 
 def lines(*items):

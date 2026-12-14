@@ -34,8 +34,7 @@ result.
   run the pytest tests of `root/tools/tests/`. Run them on Linux and Windows (user, 2026-12-14) when the
   next item is done. Leave out the `.gitignore` test of `test_private_data.py`: it cannot pass in the
   kit folder, because the kit is not a repo.
-- **Two fixes that skellycam proposes.** Three tests of `test_move_agent_history.py` fail on Windows,
-  because `/work/camera` is not an absolute path there. `release.py bump` does not update `uv.lock`, so
+- **The fix of `uv.lock` that skellycam proposes.** `release.py bump` does not update `uv.lock`, so
   `uv sync --locked` fails on the release commit. The kit covers `uv.lock` only, not
   `package-lock.json` (user, 2026-12-14). freemocap deletes its wrapper
   `tools/bump_version.py` when the kit has this fix (user, 2026-12-14). In `uv.lock`, only the version
