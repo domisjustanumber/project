@@ -61,9 +61,30 @@ result.
   the same versions that freemocap pins ([ADR-XV3B](entries/XV3B-a-product-release-is-a-set-of-exact-repo-versions.md)).
 - **Repo fixes before SemVer.** freemocap_blender_addon builds `bl_info["version"]` from the integers of
   `__version__`, which fails on a pre-release. freemocap writes `__version__` with a `v`. skellycam,
-  freemocap and the sdk have packages that bumpver does not bump. skellyspeak needs a first version
-  above its old tag `v4.0.6`. skellydocs keeps `release-it` or moves to bumpver when it adopts
+  freemocap and the sdk have packages that bumpver does not bump. In freemocap, bumpver also does
+  not bump `CITATION.cff` (alpha.21) and `DEFAULT_VERSION` of `freemocap-docs/` (alpha.6); the app is at
+  alpha.26. skellyforge removes `.github/workflows/bump_version.yml`, which makes a CalVer bump.
+  skellyspeak needs a first version above its old tag `v4.0.6`. skellydocs keeps `release-it` or moves to bumpver when it adopts
   ([ADR-8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md)).
+- **The PyPI names that do not exist.** PyPI has no project `skellylogs`, `skellypings` or
+  `freemocap_blender_addon` (read 2026-12-14). Another person can take a name. pip also cannot install a
+  published skellycam that pins skellylogs and skellypings by an exact version. A maintainer registers
+  the names before the first SemVer release. The add-on is on PyPI only as
+  `ajc27-freemocap-blender-addon` ([ADR-XV3B](entries/XV3B-a-product-release-is-a-set-of-exact-repo-versions.md)).
+- **Old CalVer tags stop `release.py bump`.** When the bumpver pattern starts with `v`, bumpver reads a
+  tag such as `v2025.09.1097` as the current version and refuses `v2.0.0-alpha.7`. skellycam has this
+  pattern and this tag. A test on 2026-12-14 with bumpver 2026.1132 failed with the pattern
+  `vMAJOR.MINOR.PATCH[-TAG.NUM]` and passed with the pattern of the kit README, which has no `v`. Give
+  `--ignore-vcs-tag` to bumpver in `tools/release.py`, and add a test with a CalVer tag
+  ([ADR-8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md)).
+- **A release to a branch that requires a PR.** `release.py publish` pushes the commit and the tag to the
+  release branch. A rule of skellytracker requires a PR for `main` (read 2026-12-14), so GitHub refuses
+  the push of a person who cannot bypass the rule. freemocap, skellycam and skellysync also protect
+  `main`; their rules were not read. Choose a bypass, or a tag on the merged commit after the PR
+  ([ADR-8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md)).
+- **Tests of freemocap on a PR of a skelly (idea, not decided).** A PR of a skelly runs the fast tests of
+  freemocap against its commit. Then a break shows before the release of the skelly, not when freemocap
+  moves its pin ([ADR-XV3B](entries/XV3B-a-product-release-is-a-set-of-exact-repo-versions.md)).
 - **basic_repo_cookiecutter.** The template has the CalVer setup. It gets the SemVer setup of the kit
   ([ADR-8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md)).
 - **The setting for the upstream-skills workflow.** Turn on "Allow GitHub Actions to create and
