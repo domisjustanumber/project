@@ -22,12 +22,6 @@ result.
   golden folders, if any. Add an entry for the rule. A run from outside on 2026-11-17 found no media in
   937 tracked files of the checked-out branch. The worktrees `skellytracker-native-jpeg` and
   `skellytracker-node-redesign` and their hooks were not checked.
-- **The path of the certify report format.** The format moves from skellycertify to
-  `certify-reports/report-format.md` of skellyspecs (branches `agent/semver-format-versions` and
-  `agent/camera-model-identity` of the two repos, not merged on 2026-12-14). After the merge, change each
-  kit text that names `report-format.md` of `{{CERTIFY_REPO}}`: section 4 of `AGENTS.md`, the skills
-  `verify-on-other-systems` and `kit-or-local`, `certify-tree-rule-cases.toml` and the comment in
-  `kit.toml`. Until then the text is correct.
 - **The module templates.** `module/` is not in `manifest.toml`. A repo copies it one time
   ([ADR-B1QZ](entries/B1QZ-two-way-kit-sync.md)).
 - **The refusal of `kit_sync.py pull`.** When two or more units need `--replace`, the refusal shows

@@ -11,8 +11,8 @@ description: Other-system facts. Use it when a task needs a fact from another OS
    is the only way to another system: a script or a manual step for a person is not.
 2. If no check gives the fact, add a check to the spec and to the self-test. Follow the sections
    "5.5 How a package adds a check" and "5.6 When a check can exist, and its level" of
-   `report-format.md` of the {{CERTIFY_REPO}} repository. They also give the safety rules. Write the
-   check name in `{{CERTIFY_SPEC}}`, in the same commit as its script or before it.
+   `certify-reports/report-format.md` of the {{CERTIFY_REPO}} repository. They also give the safety
+   rules. Write the check name in `{{CERTIFY_SPEC}}`, in the same commit as its script or before it.
 3. Mark the fact `[NV]` (not verified) in the spec, and put it in
    [`open-work.md`](../../../decisions/open-work.md).
 4. Tell the user which certify report will give the result.

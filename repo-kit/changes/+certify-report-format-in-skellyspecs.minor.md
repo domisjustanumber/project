@@ -1,0 +1,1 @@
+The certify report format is now certify-reports/report-format.md of skellyspecs. Set CERTIFY_REPO to "skellyspecs" in [values] of kit.toml, change certify_contract of [check_other_systems] in the same way, and run pull again.
