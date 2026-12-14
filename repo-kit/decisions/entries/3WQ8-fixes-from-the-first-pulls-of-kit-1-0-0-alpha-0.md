@@ -22,6 +22,12 @@
 - The skill `lanes-and-worktrees` said "merges on green", against the rule of `AGENTS.md`.
 - The header of `certify-tree-rule.toml` tells that each change adds 1 to `version`.
 
+## Consequences
+
+- Rule 3 changes the `tree_rule` value in the certify report of each repo that takes the tree rule. In a
+  test pull of skellycam, the value went from 2.3 to 3.3, and five tests of `test_build_info.py` that
+  expect the old value failed.
+
 ## Open work
 
 See [open-work.md](../open-work.md).
