@@ -8,8 +8,8 @@ result.
   fixes of 2026-12-14 (user, 2026-12-14). Ask the user before you open the PR. Until then the kit work
   merges into `dom/agents-and-adr-kit` ([ADR-B1QZ](entries/B1QZ-two-way-kit-sync.md)).
 - **The adoption of the other repos.** skellycam is the pilot. skellytracker removes
-  `tools/sync_bootstrap_kit.py` and takes `kit_sync.py`. skellyspecs, freemocap and skellycertify
-  take the kit when they choose. Then the section "Keep the kit current" of the kit README goes
+  `tools/sync_bootstrap_kit.py` and takes `kit_sync.py`. freemocap takes the kit when it chooses.
+  skellyspecs has its adoption in its PR 3. skellycertify is done (2026-12-14). Then the section "Keep the kit current" of the kit README goes
   ([ADR-B1QZ](entries/B1QZ-two-way-kit-sync.md)). The skellytracker tool looks for the old folder
   name `agents-and-adr-process/`, so it does not find the kit after the rename to `repo-kit/`.
 - **The camera media check in skellyfileformat (user, 2026-11-17).** Take the units
