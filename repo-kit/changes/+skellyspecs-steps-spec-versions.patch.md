@@ -1,0 +1,1 @@
+skellyspecs steps the SemVer version of each file format by its own rules and records the first app release that wrote each version. A spec version no longer takes the version of the first app release that writes it.
