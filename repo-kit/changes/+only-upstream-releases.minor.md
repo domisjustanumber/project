@@ -1,0 +1,1 @@
+`tools/release.py bump` and `publish` refuse a remote that is not a repository of the freemocap organization. A fork makes development builds only. The README gives the tested order of the steps that move a repo to the layout of kit 1.0.0 (ADR-RE85).

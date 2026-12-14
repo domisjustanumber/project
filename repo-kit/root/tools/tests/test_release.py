@@ -71,6 +71,7 @@ def repo(tmp_path: Path) -> Path:
     git(tmp_path, "init", "-q", "-b", "main")
     git(tmp_path, "config", "user.email", "test@example.org")
     git(tmp_path, "config", "user.name", "Test")
+    git(tmp_path, "remote", "add", "origin", "https://github.com/freemocap/project.git")
     (tmp_path / "pkg").mkdir()
     (tmp_path / "pkg" / "__init__.py").write_text('__version__ = "1.2.3"\n', encoding="utf-8")
     (tmp_path / "pyproject.toml").write_text(
@@ -137,10 +138,40 @@ def test_note_refuses_a_second_note_of_the_same_name(repo: Path) -> None:
         rl.cmd_note(repo, "patch", "Fix the crash on close.", None)
 
 
-def test_publish_tags_only_the_merged_release_commit(repo: Path, tmp_path_factory: pytest.TempPathFactory) -> None:
+@pytest.mark.parametrize(
+    ("url", "allowed"),
+    [
+        ("https://github.com/freemocap/project.git", True),
+        ("@".join(("git", "github.com:freemocap/project.git")), True),
+        ("https://github.com/someone/pkg.git", False),
+        ("https://github.com/freemocap-fork/pkg", False),
+        ("https://example.org/freemocap/project", False),
+        ("no_push", False),
+        (None, False),
+    ],
+)
+def test_only_a_repository_of_the_organization_bumps_and_publishes(repo: Path, url: str | None, allowed: bool) -> None:
+    git(repo, "remote", "remove", "origin")
+    if url:
+        git(repo, "remote", "add", "origin", url)
+    if allowed:
+        rl.refuse_a_fork(repo, "origin")
+        return
+    rl.cmd_note(repo, "patch", "Fix a crash.", None)
+    with pytest.raises(rl.ReleaseError, match="only those release"):
+        rl.cmd_bump(repo, "kit.toml", None, False, None, False)
+    with pytest.raises(rl.ReleaseError, match="only those release"):
+        rl.cmd_publish(repo, "kit.toml", yes=True, dry_run=False)
+    assert rl.cmd_next(repo, "kit.toml", None, False)[-1].startswith("next: 1.2.4")
+
+
+def test_publish_tags_only_the_merged_release_commit(
+    repo: Path, tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
     remote = tmp_path_factory.mktemp("remote")
     git(remote, "init", "-q", "--bare")
-    git(repo, "remote", "add", "origin", str(remote))
+    git(repo, "remote", "set-url", "origin", str(remote))
+    monkeypatch.setattr(rl, "refuse_a_fork", lambda root, remote: None)
     git(repo, "push", "-q", "origin", "main")
     git(repo, "checkout", "-q", "-b", "release")
     git(repo, "commit", "-q", "--allow-empty", "-m", "Release v1.2.3.")

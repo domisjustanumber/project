@@ -30,6 +30,7 @@ These entries are `accepted`.
 | [1XYE](entries/1XYE-a-release-goes-through-a-pr-and-ships-only-in-the-installers.md) | A release goes through a PR, its tag comes after the merge, and 2.0 ships only in the installers; replaces 8VYF rule 7 and parts of 8VYF rule 4 and XV3B rule 6 | accepted |
 | [1T7E](entries/1T7E-claude-skills-is-a-copy-when-windows-refuses-the-link.md) | `.claude/skills` is a generated copy when Windows refuses the link, and its hook has its own block; replaces the junction of F3BD rule 3 | accepted |
 | [3WQ8](entries/3WQ8-fixes-from-the-first-pulls-of-kit-1-0-0-alpha-0.md) | Fixes from the first pulls of kit 1.0.0-alpha.0: the `open-work.md` limit, the merge of a lane, the certify tree rule, the skill table | accepted |
+| [RE85](entries/RE85-only-the-freemocap-repositories-release-and-a-fork-makes-development-builds.md) | Only the freemocap repositories bump a version and release; a fork builds the installers unsigned, as development builds | accepted |
 
 ### Proposed
 

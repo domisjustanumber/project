@@ -22,6 +22,12 @@ result.
   golden folders, if any. Add an entry for the rule. A run from outside on 2026-11-17 found no media in
   937 tracked files of the checked-out branch. The worktrees `skellytracker-native-jpeg` and
   `skellytracker-node-redesign` and their hooks were not checked.
+- **The path of the certify report format.** The format moves from skellycertify to
+  `certify-reports/report-format.md` of skellyspecs (branches `agent/semver-format-versions` and
+  `agent/camera-model-identity` of the two repos, not merged on 2026-12-14). After the merge, change each
+  kit text that names `report-format.md` of `{{CERTIFY_REPO}}`: section 4 of `AGENTS.md`, the skills
+  `verify-on-other-systems` and `kit-or-local`, `certify-tree-rule-cases.toml` and the comment in
+  `kit.toml`. Until then the text is correct.
 - **The module templates.** `module/` is not in `manifest.toml`. A repo copies it one time
   ([ADR-B1QZ](entries/B1QZ-two-way-kit-sync.md)).
 - **The kit tests in CI.** The workflow of this repo runs the unittest tests in `tests/`. It does not
@@ -47,6 +53,11 @@ result.
   `2.0.0` (or a pre-release of it), the same version as the freemocap `2.0.0` release. A repo can
   release before freemocap, for example skellycam
   ([ADR-8VYF](entries/8VYF-semver-versions-change-notes-and-pinned-releases.md), [ADR-XV3B](entries/XV3B-a-product-release-is-a-set-of-exact-repo-versions.md)).
+- **Installer builds in a fork.** freemocap: the branch `agent/installer-build` builds with no signature in a
+  fork (its ADR-WH3F). skellycam: its installer workflow still stops in a fork, because it needs the signing
+  secrets. In both, the job `release` runs for each `v*` tag, also in a fork: run it only in the freemocap
+  repository. A development build shows the same version as the last release, so the app must also show that it
+  is a development build ([ADR-RE85](entries/RE85-only-the-freemocap-repositories-release-and-a-fork-makes-development-builds.md)).
 - **The PyPI workflows.** skellytracker, skellyforge, skellysync and freemocap_blender_addon publish to
   PyPI on each `v*` tag. Each repo deletes that workflow before its first SemVer tag. Else the tag
   publishes the package ([ADR-1XYE](entries/1XYE-a-release-goes-through-a-pr-and-ships-only-in-the-installers.md)).

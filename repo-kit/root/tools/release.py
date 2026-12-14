@@ -37,6 +37,10 @@ or PR number, or ``+`` and a short slug when there is none.
   annotated tag and pushes only the tag. Without a terminal it pushes only with ``--yes``. An agent
   gives ``--yes`` only after the user said yes.
 
+Only a repository of the GitHub organization of the kit (freemocap/project) bumps a version and
+releases. ``bump`` and ``publish`` refuse each other ``remote``, for example a fork. A fork makes development builds, and a
+development build needs no new version.
+
 The table ``[versioning]`` of ``kit.toml`` has these keys. Each comment gives the default::
 
     tag_prefix = "v"                      # The text before the version in a tag.
@@ -80,6 +84,7 @@ DEFAULTS = {
     "bumpver": ["uv", "run", "bumpver"],
     "towncrier": ["uv", "run", "towncrier"],
 }
+RELEASE_OWNER = "freemocap/project".split("/")[0]  # The organization that owns the kit repository.
 CHANGES = "changes"
 KINDS = ("patch", "minor", "major")
 STAGES = ("alpha", "beta", "rc")
@@ -192,6 +197,15 @@ def git(root: Path, *args: str, check: bool = True) -> str:
     if check and out.returncode != 0:
         raise ReleaseError(f"git {' '.join(args)}: {out.stderr.strip()}")
     return out.stdout.strip() if out.returncode == 0 else ""
+
+
+def refuse_a_fork(root: Path, remote: str) -> None:
+    url = git(root, "remote", "get-url", "--push", remote, check=False)
+    if not re.search(rf"github\.com[/:]{RELEASE_OWNER}/[^/]+/?$", url, re.IGNORECASE):
+        raise ReleaseError(
+            f"the remote {remote} is not a repository of the {RELEASE_OWNER} organization, and only those release."
+            " For a development build, run the installer workflow of the fork; it needs no new version"
+        )
 
 
 def run(root: Path, command: list[str]) -> None:
@@ -373,6 +387,7 @@ def cmd_bump(root: Path, config: str, pre: str | None, final: bool, given: str |
     ]
     if dry_run:
         return [f"bump: {current} -> {new}, tag {tag}", *(" ".join(s) for s in steps), f"git commit -m 'Release {tag}.'"]
+    refuse_a_fork(root, values["remote"])
     if git(root, "status", "--porcelain", "--", "."):
         raise ReleaseError("the working tree has changes; commit or stash them first")
     if git(root, "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}", check=False):
@@ -394,6 +409,7 @@ def cmd_publish(root: Path, config: str, yes: bool, dry_run: bool) -> list[str]:
         raise ReleaseError("no bumpver config")
     tag = values["tag_prefix"] + str(bv.version)
     remote = values["remote"]
+    refuse_a_fork(root, remote)
     head = git(root, "rev-parse", "HEAD")
     if git(root, "status", "--porcelain"):
         raise ReleaseError("the working tree has changes; commit or stash them first")
