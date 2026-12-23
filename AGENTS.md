@@ -22,7 +22,7 @@ This file governs work across this workspace and its independent repositories. R
   - Name the repository, exact action, and branches/PR involved. Discussion or investigation authorizes inspection only.
 - **Standing Git permission (subject to the gate above):** Task-related staging, commits, fetches, and pushes on the assigned branch within agreed repositories.
   - Commit messages must be **one sentence or less** and describe only the change.
-  - **Never** include an agent name, AI attribution, or `Co-authored-by` trailer in commit messages, author/committer identity, branch names, or Git metadata. Use the existing human-configured Git identity.
+  - **Never** include an agent name, AI attribution, or `Co-authored-by` trailer in commit messages, PR titles or descriptions, author/committer identity, branch names, or Git metadata. Use the existing human-configured Git identity.
   - Stay on the assigned branch; switch branches only on explicit instruction.
   - Before working in a repository not yet discussed for the task, pause that portion and ask the owner. Preserve unrelated edits.
 
