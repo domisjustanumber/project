@@ -32,6 +32,7 @@ These entries are `accepted`.
 | [3WQ8](entries/3WQ8-fixes-from-the-first-pulls-of-kit-1-0-0-alpha-0.md) | Fixes from the first pulls of kit 1.0.0-alpha.0: the `open-work.md` limit, the merge of a lane, the certify tree rule, the skill table | accepted |
 | [RE85](entries/RE85-only-the-freemocap-repositories-release-and-a-fork-makes-development-builds.md) | Only the freemocap repositories bump a version and release; a fork builds the installers unsigned, as development builds | accepted |
 | [9A83](entries/9A83-a-change-of-tests-needs-no-change-note-and-a-change-note-is-not-code.md) | A change of tests needs no change note (`no_note_paths`), and a change note does not make a certify tree modified (tree rule version 4) | accepted |
+| [908M](entries/908M-file-formats-change-in-skellyspecs-first.md) | A file format changes in skellyspecs first: the block `file-formats` of `AGENTS.md`; a new row in the expected results needs the agreement of the user | accepted |
 
 ### Proposed
 

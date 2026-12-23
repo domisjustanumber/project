@@ -186,6 +186,11 @@ path = "tools/tests/test_other_systems.py"
 [[file]]
 path = ".agents/skills/verify-on-other-systems/SKILL.md"
 
+# The file format rule (ADR-908M). A repository that writes no file of a spec of skellyspecs skips it.
+[[block]]
+path = "AGENTS.md"
+name = "file-formats"
+
 [[file]]
 path = ".agents/skills/kit-or-local/SKILL.md"
 

@@ -1,0 +1,1 @@
+Add the block file-formats of AGENTS.md: a file format changes in skellyspecs first, then the code and the pin move in one commit. Add its two marker lines below a heading of section 4. A repo that writes and reads no file of a spec of skellyspecs puts AGENTS.md#file-formats in skip of [sync]. CERTIFY_REPO must be "skellyspecs" (ADR-908M).

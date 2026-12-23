@@ -56,6 +56,10 @@ Trace the actual code, tests, and contracts end-to-end before proposing changes.
 - **Landmark:** anatomical model point in a segment's local frame (SkellyForge).
 - Keep numerical frame paths in dense arrays with prepared indices; do not introduce per-keypoint dictionaries or scalar loops on hot paths.
 
+### File formats
+
+`skellyspecs` owns the format of each file that another program reads. Before you change what a repository writes to such a file, follow [Change what the code writes](repos/skellyspecs/implementer-guide.md#change-what-the-code-writes): the spec change lands there first, then the code and its pin move together.
+
 ### Self-describing transport and stable client controls
 
 **Transport is deliberately fully self-describing.** Every server message carries everything needed to interpret it independently without matching prior server/client state. Repeated wire metadata is an accepted tradeoff; do not propose delta-only metadata or state-dependent decoding during unrelated work. Before evaluating transport/visualization cost, trace encoding, connection-owned decoder caches/reconciliation, static-model subscriptions, and worker buffer reuse end-to-end.

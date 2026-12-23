@@ -146,6 +146,18 @@ Load the skill [`verify-on-other-systems`](.agents/skills/verify-on-other-system
 this work.
 <!-- /kit -->
 
+### File formats change in the spec first
+
+<!-- kit:file-formats -->
+The repository `{{CERTIFY_REPO}}` owns the format of each file that another program reads: a field, a
+value, a name, a unit and the version.
+Before you change what the code writes to such a file, follow "Change what the code writes" in
+`implementer-guide.md` of `{{CERTIFY_REPO}}`. The spec change lands there first. Then one commit here
+changes the code, the pin and the declared versions in `[tool.{{CERTIFY_REPO}}]` of `pyproject.toml`.
+A suite of `{{CERTIFY_REPO}}` that fails after a code change shows a defect of the code. A new row in the
+expected results needs the agreement of the user.
+<!-- /kit -->
+
 ## 5. Decision Log
 
 <!-- kit:decision-log -->
