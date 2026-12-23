@@ -10,25 +10,14 @@ This file is part of the skill [`change-decision-log`](SKILL.md). Read it when
 - When the read path or an index is at 90% of its limit or more, first absorb each accepted entry
   whose rules the absorb documents state. Then write each rule that no absorb document states in the
   absorb document where it belongs, and absorb its entry.
-- The size limit of an `open-work.md`, `OPEN_WORK_LIMIT`, is a hard limit. It stays as it is: do not
-  propose a higher limit. Keep
-  the wording of each item: only a major consolidation of entries rewords items to make them
-  shorter. When an `open-work.md` reaches its limit again and again, add rules that absorb items or
-  move items out.
 
-## Move items out of `open-work.md`
+## Facts that stay in the repository
 
-When an `open-work.md` is at 90% of its limit or more, move items out by kind.
+Open work goes in the list of the user (section 5 of the root `AGENTS.md`). These facts about the
+present code stay in the normative document that owns the code:
 
-1. Work of a later phase moves to the list of work not built in the normative document that owns
-   it. The item becomes a one-line pointer to that list.
-2. A fact that is not verified on another system moves to the list of facts not verified in the
-   normative document that owns it.
-3. Work that another repository owns becomes a request to that owner. Delete the item when the
-   owner has the request.
-4. A low review finding moves to the list of weak points in the normative document that owns the
-   code.
-5. A question for the user stays until the user answers it.
+1. A fact that is not verified on another system goes in its list of facts not verified.
+2. A low review finding goes in its list of weak points.
 
 The normative documents of this repository are these: {{NORMATIVE_DOCS}}. Each of them holds its own
 lists. When a normative document has no such list, add it as a subsection of a last section "Not built,

@@ -19,7 +19,7 @@ The STE rule does not apply to an imported skill. Its text stays as its source w
 |---|---|
 | `AGENTS.md` | The root instructions file for coding agents |
 | `CLAUDE.md` | Imports this file. It has no other content. |
-| `decisions/` | Decision log ([`README.md`](decisions/README.md)) and its open work ([`open-work.md`](decisions/open-work.md)) |
+| `decisions/` | Decision log ([`README.md`](decisions/README.md)) |
 | `tools/` | The doc checks, the UI style check and its agent hook, the kit sync, the release tool and the skill tools. Their tests are in `tools/tests/`. |
 | `kit.toml` | The values of this repository for the tools, and the kit commit that it took ([section 4](#4-project-rules)) |
 | `plans/` | A local working folder. Git ignores it. |
@@ -161,18 +161,23 @@ expected results needs the agreement of the user.
 ## 5. Decision Log
 
 <!-- kit:decision-log -->
-Read [`decisions/README.md`](decisions/README.md) and
-[`open-work.md`](decisions/open-work.md) before you change {{AREAS}} or these instructions.
-For a task in a module with a log, also read the `decisions/README.md` and the
-`decisions/open-work.md` of that module. The `AGENTS.md` of the module links to its log.
+Read [`decisions/README.md`](decisions/README.md) before you change {{AREAS}} or these instructions.
+For a task in a module with a log, also read the `decisions/README.md` of that module. The
+`AGENTS.md` of the module links to its log.
+Each contributor keeps their own list of open work, outside this repository.
+Before you change {{AREAS}}, read the items of your user that apply. A skill or a personal
+instruction of the user tells where the list is. Load that skill first. When there is none, go on.
+When you find work that you will not do now, add it to that list. When there is no list, tell the user.
+Add no to-do item to a tracked file.
+An `open-work.md` that holds items is not moved yet. Read it too, and keep its items until the user
+moves them.
 An entry goes in the log of a module only when each file that its Decision section names or
 changes is in that module.
 All other entries go in the root log, also each case that you cannot decide.
 A new module log needs the approval of the user. The PR that adds it also adds its folder to
 `module_logs` in the table `[check_decision_log]` of `kit.toml`.
-Each log has a `README.md` with an Active table, a Proposed table and `## Open work`, an
-`evidence.md` with the Evidence table, a `historical.md`, an `open-work.md` and its entry files in
-`entries/`. The Rules and `template.md` are only in the root log.
+Each log has a `README.md` with an Active table and a Proposed table, an `evidence.md` with the
+Evidence table, a `historical.md` and its entry files in `entries/`. The Rules and `template.md` are only in the root log.
 All logs have one ID space. Do not add a module name to an ID.
 When the scope of a module entry grows to more than one module, a new root entry supersedes it.
 A tool is code that a test, a hook, a CI job, a skill or a workflow step runs, or code that writes a

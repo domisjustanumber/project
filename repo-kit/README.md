@@ -19,7 +19,7 @@ its own log, [`decisions/`](decisions/README.md).
 | [`CLAUDE.md`](root/CLAUDE.md) | `CLAUDE.md` | Copy. Its only content is `@AGENTS.md`. |
 | [`decisions/README.md`](root/decisions/README.md) | the same path | Fill in each `{{...}}` outside the kit blocks. Keep the marker lines. |
 | [`decisions/evidence.md`](root/decisions/evidence.md), [`decisions/historical.md`](root/decisions/historical.md), [`decisions/template.md`](root/decisions/template.md) | the same paths | Copy |
-| [`decisions/open-work.md`](root/decisions/open-work.md) | the same path | Replace the example item, or delete it |
+| [`decisions/open-work.md`](root/decisions/open-work.md) | the same path | Copy. It says that the repo does not track open work. |
 | [`decisions/entries/0001-…`](root/decisions/entries/0001-decision-log-agents-md-and-private-data.md) | the same path | Fill in the date |
 | [`kit.toml`](root/kit.toml) | `kit.toml` | Fill in `[values]` and the tables of the tools, for example the public contact address of the project in `allowed_emails` and the folders of the golden reference files in `golden_paths` |
 | `tools/check_decision_log.py`, `tools/check_links.py`, `tools/check_private_data.py`, `tools/check_ai_attribution.py`, `tools/check_camera_media.py`, `tools/check_line_ends.py`, `tools/check_other_systems.py`, `tools/check_references.py`, `tools/test_references.py`, `tools/kit_sync.py`, `tools/kit_config.py`, `tools/check_ui_style.py`, `tools/ui_style_hook.py` | the same paths | Copy. The tools read the values of the repo from `kit.toml` with `kit_config.py`. |
@@ -33,7 +33,7 @@ its own log, [`decisions/`](decisions/README.md).
 | `.pre-commit-config.yaml`, `.gitleaks.toml`, `.gitattributes` | the same paths | Copy. If the repo has a `.gitattributes`, put the kit block first in it. |
 | `.github/workflows/secrets.yml`, `.github/workflows/doc-checks.yml` | the same paths | Copy. The first `pull` fills in their placeholders from `kit.toml`. |
 | [`gitignore-additions.txt`](root/gitignore-additions.txt) | `.gitignore` | Append the lines, also the marker lines. Do not copy the file as `.gitignore`. |
-| [`module/`](module/AGENTS.md): `AGENTS.md`, `CLAUDE.md`, `decisions/README.md`, `decisions/historical.md`, `decisions/open-work.md` | each module folder, for example `freemocap/` | Only for a repo with modules ([Modules and logs](#modules-and-logs)). Fill in each `{{...}}`. In `decisions/open-work.md`, replace the example item, or delete it. |
+| [`module/`](module/AGENTS.md): `AGENTS.md`, `CLAUDE.md`, `decisions/README.md`, `decisions/historical.md`, `decisions/open-work.md` | each module folder, for example `freemocap/` | Only for a repo with modules ([Modules and logs](#modules-and-logs)). Fill in each `{{...}}`. |
 | [`research/`](research/AGENTS.md): `AGENTS.md`, `README.md`, `references.bib` | `research/` | Copy, then add the module template ([The research module](#the-research-module)) |
 
 The module template is in [`module/`](module/), and the research template is in
@@ -239,7 +239,7 @@ Put the kit in one commit, in one docs PR. Do not push without the approval of t
   in its folder. Two instruction files for one folder go out of date in different ways and then
   disagree.
 - **Instructions only.** Write what an agent must do. Do not write a dated status ("On 2026-10-22,
-  the workflow fails"). Put a dated fact in `open-work.md` or in an entry.
+  the workflow fails"). Put a dated fact in an entry.
 - **Short reasons.** Give the reason of a rule in its decision entry. Link to the entry from
   `AGENTS.md`.
 - **One instruction in each sentence.** Use "must" for a requirement.
@@ -265,7 +265,7 @@ Put the kit in one commit, in one docs PR. Do not push without the approval of t
 ### Status and tables
 
 The index (`README.md`) has the Active and Proposed tables. `evidence.md` has the Evidence table,
-`historical.md` has the Historical table, and `template.md` has the entry template. An agent reads the index, `open-work.md`
+`historical.md` has the Historical table, and `template.md` has the entry template. An agent reads the index
 and the Active entries that apply to its task. These files are the read path. It scans the rows of
 `evidence.md` before it makes a measurement. It loads the skill `change-decision-log` before it
 changes a log. It reads a Proposed entry only for work in its
@@ -364,7 +364,6 @@ into them.
 | Limit | Characters |
 |---|---|
 | Index (`README.md`) | 14,000 (`index_limit` in `kit.toml`) |
-| `open-work.md` | 20,000 |
 | Each entry, without its status paragraph | 6,000 |
 | Read path | 220,000 (`read_path_limit` in `kit.toml`) |
 
@@ -373,6 +372,18 @@ to it. Put the script that produced a measurement in `scripts/` of the log that 
 Name the script in the Evidence section. Then a reader can run the measurement again. A PR that
 raises a limit must add an entry. To start the log in a repo that already has long entries, set
 `last_unlimited_entry` in `kit.toml` to the highest old entry number.
+
+### Open work
+
+A log does not hold open work. Each contributor keeps their own list, outside the repo
+([ADR-E69V](decisions/entries/E69V-each-contributor-keeps-their-own-list-of-open-work.md)). A skill or a personal instruction of the contributor
+tells the agent where the list is. `open-work.md` stays as a short text, because older entries link to it.
+`tools/check_decision_log.py` warns when it holds an item. To move the items of a repo:
+
+1. Check each item against the code. Leave out the items that are done.
+2. Move a fact about the present code to the document that owns it.
+3. Show the user the list. After the user agrees, add the items to the list of the user, and read them back.
+4. Then replace each `open-work.md` with the kit text, and repair each link to one of its headings.
 
 ### Citations
 
@@ -422,7 +433,7 @@ module has its own `AGENTS.md` and its own decision log in `<module>/decisions/`
   ([The research module](#the-research-module)).
 - **One ID space.** An ID is unique in all logs of the repo. A citation needs no module name, and an
   entry can move to a different log with no change of ID.
-- **Limits.** The limits of the index, the open work and an entry apply to each file. The read-path
+- **Limits.** The limits of the index and an entry apply to each file. The read-path
   limit applies to the total of all logs.
 - **Tools and scripts.** A tool is code that the repo runs in its normal work. Each tool is in the
   root `tools/`. This also applies when only one module uses it. The one exception is a tool that
@@ -521,7 +532,7 @@ These pitfalls are already found. Do not repeat them.
   environment values. The private-data check finds most of them.
 - A tracked list of private terms publishes the terms. Keep `.private-terms` untracked.
 - A per-entry warning at 80% is noise. A decided entry cannot become shorter. The tool warns only for
-  the index, the open work and the read path.
+  the index and the read path.
 - An index limit of 10,000 characters was too small: an index with about 30 rows, its rules and its
   template already has 10,000. The limit is 14,000. The Historical rows and the template are now in
   their own files, off the read path.

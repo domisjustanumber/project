@@ -39,9 +39,10 @@ The labels of the root log have no prefix. The labels of a module log start with
 - a Decision cell over its length limit;
 - a file over its size limit.
 
-It prints a warning, but does not fail, when the index, the open work or the read path is at 80% of
-its limit or more. The read path is ``README.md``, ``open-work.md`` and the Active entries of each
-log, with one limit for the total. The Evidence, Proposed and Historical entries are not in it, and
+It prints a warning, but does not fail, when an ``open-work.md`` holds a list item, because each
+contributor keeps their own list of open work, and when the index or the read path is at 80% of its
+limit or more. The read path is ``README.md`` and the Active entries of each log, with one limit for
+the total. The Evidence, Proposed and Historical entries are not in it, and
 ``evidence.md`` is not in it. ``evidence.md`` has no size limit. The check
 reads only the files. It does not run git.
 
@@ -77,8 +78,7 @@ pre-push hook in ``.pre-commit-config.yaml`` runs it. It does not fetch.
 The pre-commit hook runs it. It always exits 0.
 
 Sizes are counted in characters after CRLF is changed to LF. About 4 characters make one token.
-The limits are ``INDEX_LIMIT`` for each ``README.md``, ``OPEN_WORK_LIMIT`` for each ``open-work.md``,
-``ENTRY_LIMIT`` for each entry, ``READ_PATH_LIMIT`` for the read path and ``DECISION_CELL_LIMIT`` for
+The limits are ``INDEX_LIMIT`` for each ``README.md``, ``ENTRY_LIMIT`` for each entry, ``READ_PATH_LIMIT`` for the read path and ``DECISION_CELL_LIMIT`` for
 a Decision cell. The size of an entry does not count its status paragraph: the lines from
 ``**Status:**`` to the next blank line or heading, when they have ``STATUS_EXEMPTION_LIMIT``
 characters or fewer. It also does not count its ``_Edited YYYY-MM-DD (<PR>): <kind>._`` lines. A status change or an
@@ -136,7 +136,6 @@ TARGET_BRANCH: str = KIT.get("target_branch", "main")  # The branch that PRs tar
 SKIPPED_BRANCHES = "refs/heads/backup/"
 
 INDEX_LIMIT: int = KIT.get("index_limit", 14_000)
-OPEN_WORK_LIMIT = 20_000
 ENTRY_LIMIT: int = KIT.get("entry_limit", 6_000)
 READ_PATH_LIMIT: int = KIT.get("read_path_limit", 220_000)
 LAST_UNLIMITED_ENTRY: int = KIT.get("last_unlimited_entry", 0)
@@ -442,19 +441,35 @@ def unlimited(name: str, path: Path) -> bool:
     return any(i.isdigit() and int(i) <= LAST_UNLIMITED_ENTRY for i in [entry_id(name), *old])
 
 
+def open_work_items(root: Path) -> list[str]:
+    """A line for each ``open-work.md`` that still holds a list item. Open work is not in the repository.
+
+    shortcut: a warning, so that no agent deletes items to get a green run. Make it an error of
+    ``check`` when each repository that uses the kit has moved its items.
+    """
+    found = []
+    for log in present_logs(root):
+        path = root / log / OPEN_WORK
+        count = len(re.findall(r"^(?:[-*]|\d+\.) ", path.read_text(encoding="utf-8"), re.M)) if path.exists() else 0
+        if count:
+            found.append(
+                f"{prefix(log)}{OPEN_WORK}: {count} items. Each contributor keeps their own list of open work."
+                " Keep the items until the user moves them, and add no item"
+            )
+    return found
+
+
 def sizes(root: Path) -> list[tuple[str, int, int]]:
     """(label, characters, limit) for each file and total that has a limit. The read path has one total."""
     found = []
     for log in present_logs(root):
         log_dir = root / log
         found.append((prefix(log) + "README.md", size(log_dir / "README.md"), INDEX_LIMIT))
-        if (log_dir / OPEN_WORK).exists():
-            found.append((prefix(log) + OPEN_WORK, size(log_dir / OPEN_WORK), OPEN_WORK_LIMIT))
         for name, path in entry_files(log_dir).items():
             if not unlimited(name, path):
                 found.append((f"{prefix(log)}{ENTRIES}/{name}", entry_size(path), ENTRY_LIMIT))
     found.append(
-        ("read path (README.md, open-work.md and Active entries)", read_path_size(root), READ_PATH_LIMIT)
+        ("read path (README.md and Active entries)", read_path_size(root), READ_PATH_LIMIT)
     )
     return found
 
@@ -496,7 +511,7 @@ def check(root: Path) -> list[str]:
 
 
 def warnings(root: Path) -> list[str]:
-    """Shared sizes at WARN_FRACTION of their limit or more, but not over it.
+    """Shared sizes at WARN_FRACTION of their limit or more, but not over it, and open work in a log.
 
     Entries do not warn: an entry is written once, so a warning cannot make it shorter.
     """
@@ -504,19 +519,17 @@ def warnings(root: Path) -> list[str]:
         f"{label}: {used} characters, {used / limit:.0%} of the limit {limit}"
         for label, used, limit in sizes(root)
         if WARN_FRACTION * limit <= used <= limit and not ENTRY_NAME.match(Path(label).name)
-    ]
+    ] + open_work_items(root)
 
 
 def read_path_size(root: Path) -> int:
-    """Characters in the index, the open work and every Active entry of each log: the part that agents read."""
+    """Characters in the index and every Active entry of each log: the part that agents read."""
     total = 0
     for log in present_logs(root):
         log_dir = root / log
         files = entry_files(log_dir)
-        open_work = log_dir / OPEN_WORK
         total += (
             size(log_dir / "README.md")
-            + (size(open_work) if open_work.exists() else 0)
             + sum(
                 size(files[r.filename])
                 for r in log_index(root, log)[0]

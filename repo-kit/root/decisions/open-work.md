@@ -1,7 +1,4 @@
 # Open work
 
-This file holds the open work of the [decision log](README.md). Read the items that apply to your
-task. Delete an item when its work is done. The PR that closes an item records the result.
-
-- **{{ITEM_TITLE}}.** {{What is open, where it is (file and function), and the entry that it comes
-  from.}}
+This repository does not track open work. Each contributor keeps their own list. Section 5 of the
+root `AGENTS.md` gives the rule. This file stays because older entries link to it.

@@ -26,8 +26,6 @@ the root log or the log of a module.
 ## Alternatives rejected
 
 ## Not repeated
-
-## Open work
 ```
 
 - **Status.** `accepted` is a decision. `evidence` is a measurement. `proposed` waits for a
@@ -52,5 +50,5 @@ the root log or the log of a module.
 - **Alternatives rejected.** The options that were examined and not used, with the reason for each.
   Omit the section when there are none.
 - **Not repeated.** Pitfalls already found. Omit the section when there are none.
-- **Open work.** Optional. Write only a link to the [open-work.md](open-work.md) of the log that
-  holds the entry. Put the open-work items in that file, not in the entry.
+- Work that the entry leaves open goes in the list of the user (section 5 of the root `AGENTS.md`),
+  not in the entry.

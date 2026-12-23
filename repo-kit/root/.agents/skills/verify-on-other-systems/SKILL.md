@@ -13,8 +13,8 @@ description: Other-system facts. Use it when a task needs a fact from another OS
    "5.5 How a package adds a check" and "5.6 When a check can exist, and its level" of
    `certify-reports/report-format.md` of the {{CERTIFY_REPO}} repository. They also give the safety
    rules. Write the check name in `{{CERTIFY_SPEC}}`, in the same commit as its script or before it.
-3. Mark the fact `[NV]` (not verified) in the spec, and put it in
-   [`open-work.md`](../../../decisions/open-work.md).
+3. Mark the fact `[NV]` (not verified) in the spec, and add it to the list of the user
+   (section 5 of the root `AGENTS.md`).
 4. Tell the user which certify report will give the result.
 
 ## Reference

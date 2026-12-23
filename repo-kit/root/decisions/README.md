@@ -1,7 +1,7 @@
 # Decision log
 
 This log records the technical decisions of {{PROJECT}}, with their reasons and evidence. Read this
-file and [open-work.md](open-work.md) before you change {{AREAS}} or the agent instructions. The
+file before you change {{AREAS}} or the agent instructions. The
 [Rules](#rules) tell you which entries to read
 ([ADR-0001](entries/0001-decision-log-agents-md-and-private-data.md)).
 
@@ -33,10 +33,6 @@ The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<an
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).
 The entries that are `evidence` are in [evidence.md](evidence.md).
 
-## Open work
-
-The open work is in [open-work.md](open-work.md).
-
 ## Rules
 
 <!-- kit:reading-rules -->
@@ -48,8 +44,7 @@ The open work is in [open-work.md](open-work.md).
   decision.
 - A decision that a document or code refers to must be in an entry. "This log" in an older entry or
   in the Rules means all logs.
-- Delete an open-work item when the work is done. Put a dated fact in `open-work.md` or in an
-  entry, not in `AGENTS.md`.
+- Put a dated fact in an entry, not in `AGENTS.md`.
 - Before you add or change an entry, a status or a row of a table, load the skill
   [`change-decision-log`](../.agents/skills/change-decision-log/SKILL.md). It gives the rules for
   each change to a log.
