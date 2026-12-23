@@ -381,17 +381,14 @@ def test_status_exemption_does_not_take_the_body(tmp_path: Path, gap: str) -> No
     assert any(e.startswith(f"entries/{new:04d}-x.md: ") for e in cdl.check(root))
 
 
-@pytest.mark.parametrize("item", ["- **A.** Text\n  more\n- B\n", "* A\n* B\n", "1. A\n2. B\n"])
-def test_open_work_with_items_warns_and_passes(tmp_path: Path, item: str) -> None:
-    root = make_log(tmp_path, entries={cdl.OPEN_WORK: "# Open work\n\n" + item})
+def test_open_work_at_80_percent_warns_and_passes(tmp_path: Path) -> None:
+    near = "w" * int(cdl.OPEN_WORK_LIMIT * 0.9)
+    root = make_log(tmp_path, entries={cdl.OPEN_WORK: near})
     assert cdl.check(root) == []
-    assert [w.split(".")[0] for w in cdl.warnings(root)] == ["open-work"]
-    assert "2 items" in cdl.warnings(root)[0]
-
-
-def test_open_work_of_the_kit_has_no_items(tmp_path: Path) -> None:
-    root = make_log(tmp_path, entries={cdl.OPEN_WORK: "# Open work\n\nThis repository does not track open work.\n"})
-    assert cdl.warnings(root) == []
+    assert (
+        f"{cdl.OPEN_WORK}: {len(near)} characters, 90% of the limit {cdl.OPEN_WORK_LIMIT}"
+        in cdl.warnings(root)
+    )
 
 
 def test_entry_near_its_limit_does_not_warn(tmp_path: Path) -> None:
@@ -415,9 +412,17 @@ def test_historical_entries_are_not_in_the_read_path(tmp_path: Path) -> None:
     assert cdl.read_path_size(root) == index_size + 100
 
 
-def test_open_work_is_not_in_the_read_path(tmp_path: Path) -> None:
-    root = make_log(tmp_path, entries={cdl.OPEN_WORK: "- item\n"})
-    assert cdl.read_path_size(root) == cdl.size(root / cdl.LOG_DIR / "README.md")
+def test_open_work_is_in_the_read_path_and_has_a_limit(tmp_path: Path) -> None:
+    root = make_log(
+        tmp_path,
+        entries={cdl.OPEN_WORK: "w" * (cdl.OPEN_WORK_LIMIT + 1)},
+    )
+    index_size = cdl.size(root / cdl.LOG_DIR / "README.md")
+    assert cdl.read_path_size(root) == index_size + cdl.OPEN_WORK_LIMIT + 1
+    assert (
+        f"{cdl.OPEN_WORK}: {cdl.OPEN_WORK_LIMIT + 1} characters, limit {cdl.OPEN_WORK_LIMIT}"
+        in cdl.check(root)
+    )
 
 
 def test_crlf_counts_as_one_character(tmp_path: Path) -> None:
@@ -613,7 +618,7 @@ def test_read_path_has_one_total_over_all_logs(
     assert cdl.read_path_size(tmp_path) == total
     monkeypatch.setattr(cdl, "READ_PATH_LIMIT", total - 1)
     assert cdl.check(tmp_path) == [
-        f"read path (README.md and Active entries): {total} characters, limit {total - 1}"
+        f"read path (README.md, open-work.md and Active entries): {total} characters, limit {total - 1}"
     ]
 
 

@@ -1,1 +1,0 @@
-Each contributor keeps their own list of open work, outside the repository. The kit text no longer sends an agent to `open-work.md`, and the file is a short text with no items. `tools/check_decision_log.py` has no limit for the file and warns when it holds an item. Move the items of the repository when you take this version: see "Open work" in the kit README (ADR-E69V).

@@ -352,12 +352,12 @@ class KitSyncTests(unittest.TestCase):
 
     def test_propose_keeps_a_placeholder_in_a_paragraph_that_is_wrapped_again(self):
         old = (
-            f"Read [`decisions/README.md`](decisions/README.md) before you change {VALUES['AREAS']} or these instructions.\n"
-            "For a task in a module with a log, also read the `decisions/README.md` of that module. The\n"
+            f"[`open-work.md`](decisions/open-work.md) before you change {VALUES['AREAS']} or these instructions.\n"
+            "For a task in a module with a log, also read the `decisions/README.md` and the\n"
         )
         new = (
-            f"Read [`decisions/README.md`](decisions/README.md) first, before you change {VALUES['AREAS']} or these\n"
-            "instructions. For a task in a module with a log, also read the `decisions/README.md` of that module. The\n"
+            f"[`open-work.md`](decisions/open-work.md) first, before you change {VALUES['AREAS']} or these\n"
+            "instructions. For a task in a module with a log, also read the `decisions/README.md` and the\n"
         )
         self.edit("AGENTS.md", old, new)
         self.propose()

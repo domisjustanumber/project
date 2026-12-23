@@ -8,7 +8,7 @@
    [index](../README.md) has the Active and Proposed tables and the rules.
    [`historical.md`](../historical.md) has the Historical table. The entry files are in `entries/`.
    [`template.md`](../template.md) has the
-   entry template. The log does not hold open work. A module can also have a log in
+   entry template. [`open-work.md`](../open-work.md) has the open work. A module can also have a log in
    `<module>/decisions/`. Each log is in `LOG_DIRS` of `tools/check_decision_log.py`. All logs have
    one ID space. A decision that code or a document refers to must be in an entry.
 2. **Instruction files.** The root [`AGENTS.md`](../../AGENTS.md) and the `AGENTS.md` of each module

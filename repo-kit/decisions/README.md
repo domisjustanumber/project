@@ -1,7 +1,7 @@
 # Decision log of the kit
 
 This log records the decisions about the agents and ADR kit itself: the sync, the tools and the
-rules that the kit gives to each repo. Read this file before you
+rules that the kit gives to each repo. Read this file and [open-work.md](open-work.md) before you
 change the kit. The decisions of a repo that uses the kit stay in the log of that repo.
 
 This log uses the rules of the kit: the [Rules](../root/decisions/README.md#rules) of the kit
@@ -33,7 +33,6 @@ These entries are `accepted`.
 | [RE85](entries/RE85-only-the-freemocap-repositories-release-and-a-fork-makes-development-builds.md) | Only the freemocap repositories bump a version and release; a fork builds the installers unsigned, as development builds | accepted |
 | [9A83](entries/9A83-a-change-of-tests-needs-no-change-note-and-a-change-note-is-not-code.md) | A change of tests needs no change note (`no_note_paths`), and a change note does not make a certify tree modified (tree rule version 4) | accepted |
 | [908M](entries/908M-file-formats-change-in-skellyspecs-first.md) | A file format changes in skellyspecs first: the block `file-formats` of `AGENTS.md`; a new row in the expected results needs the agreement of the user | accepted |
-| [E69V](entries/E69V-each-contributor-keeps-their-own-list-of-open-work.md) | Each contributor keeps their own list of open work, outside the repository; replaces the `open-work.md` rules of 87Q9 and 3WQ8 | accepted |
 
 ### Proposed
 
@@ -46,3 +45,7 @@ These entries wait for a decision of the user. Section is the section or area of
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).
 The entries that are `evidence` are in [evidence.md](evidence.md).
+
+## Open work
+
+The open work is in [open-work.md](open-work.md).

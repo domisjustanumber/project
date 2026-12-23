@@ -46,7 +46,7 @@ the rules for a change to a log.
   `pyproject.toml` is an absorb document for a rule that a test checks. Its `absorbed into` link
   stands beside the link of that test. An accepted entry is absorbed when the absorb
   documents together state all of its rules. Open work of the entry does not stop the absorb when
-  the list of the user states that work in full. A link to the entry is not
+  `open-work.md` states that work in full. A link to the entry is not
   enough. A complete one-off action, or a rule with an end date that has passed, needs no absorb
   text. An entry that holds such an item and also lasting rules is absorbed when the absorb
   documents state its lasting rules.

@@ -63,8 +63,7 @@ lanes, two to five lanes at the same time is usual. Start a lane only when each 
    the same time.
 4. The coordinator can review its report soon after it ends.
 
-Each lane names the work that it leaves open in its report. The coordinator adds it to the list of the
-user (section 5 of the root `AGENTS.md`).
+Each lane that leaves open work adds an item to `open-work.md`. The limit of that file is hard.
 
 ## Reviews
 
